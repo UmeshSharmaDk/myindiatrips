@@ -1,0 +1,63 @@
+// Smoke test for the API: node server/test.js
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-'));
+process.env.ADMIN_PASSWORD = 'test-password';
+const server = require('./index');
+
+server.listen(0, async () => {
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const call = async (method, url, body, token) => {
+    const r = await fetch(base + url, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: body ? JSON.stringify(body) : undefined });
+    return { status: r.status, json: await r.json().catch(() => null) };
+  };
+  try {
+    const site = await call('GET', '/api/site');
+    assert.equal(site.status, 200);
+    assert.ok(site.json.tours.length >= 50, 'all imported tours are listed');
+    assert.ok(!('itinerary' in site.json.tours[0]), 'list sends cards only');
+
+    const tour = await call('GET', '/api/tours/kullu-manali-tour');
+    assert.equal(tour.json.price, 13500);
+
+    assert.equal((await call('POST', '/api/enquiries', { name: 'A', phone: 'x' })).status, 400);
+    const enq = await call('POST', '/api/enquiries', { name: 'Asha', phone: '+91 98765 43210', tour: 'Manali Tour' });
+    assert.equal(enq.status, 201);
+    const track = await call('GET', '/api/enquiries/' + enq.json.id);
+    assert.equal(track.json.status, 'new');
+    assert.ok(!('phone' in track.json), 'tracking never shows the phone number');
+    assert.equal((await call('POST', '/api/enquiries', { name: 'Bot', phone: '+91 1111111111', website: 'spam' })).json.id, 'MIT-THANKYOU');
+
+    assert.equal((await call('GET', '/api/admin/data')).status, 401);
+    assert.equal((await call('POST', '/api/admin/login', { password: 'nope' })).status, 401);
+    const { token } = (await call('POST', '/api/admin/login', { password: 'test-password' })).json;
+    assert.equal((await call('GET', '/api/admin/data', null, token + 'x')).status, 401, 'tampered token refused');
+
+    const saved = await call('PUT', '/api/admin/tours/new-tour', { title: 'Spiti Escape', price: '12000', category: 'Himachal', published: true }, token);
+    assert.equal(saved.json.slug, 'new-tour');
+    assert.equal(saved.json.price, 12000);
+    assert.equal((await call('GET', '/api/tours/new-tour')).json.title, 'Spiti Escape');
+    await call('PUT', '/api/admin/tours/new-tour', { ...saved.json, published: false }, token);
+    assert.equal((await call('GET', '/api/tours/new-tour')).status, 404, 'drafts are hidden');
+
+    const st = await call('PUT', '/api/admin/enquiries/' + enq.json.id, { status: 'confirmed', note: 'Paid advance' }, token);
+    assert.equal(st.json.status, 'confirmed');
+
+    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex').toString('base64');
+    const up = await call('POST', '/api/admin/upload', { data: png }, token);
+    assert.equal(up.status, 201);
+    assert.equal((await fetch(base + up.json.url)).status, 200);
+    assert.equal((await call('POST', '/api/admin/upload', { data: Buffer.from('<svg>').toString('base64') }, token)).status, 400);
+
+    const raw = await new Promise((ok) => require('node:http').get({ host: '127.0.0.1', port: server.address().port, path: '/uploads/%2e%2e/db.json' }, (r) => { let b = ''; r.on('data', (c) => (b += c)); r.on('end', () => ok(b)); }));
+    assert.ok(!raw.includes('"enquiries"'), 'no path traversal');
+    const db = JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR, 'db.json'), 'utf8'));
+    assert.equal(db.enquiries.length, 1, 'data persisted to disk');
+    console.log('ok');
+  } catch (e) { console.error(e); process.exitCode = 1; }
+  server.close();
+});
