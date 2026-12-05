@@ -1,0 +1,60 @@
+import type { ReactNode } from 'react';
+import { Linking, Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle, type TextInputProps } from 'react-native';
+import { Link, type Href } from 'expo-router';
+import { C, F, MAX } from '@/lib/theme';
+
+export function T({ style, w = 'regular', ...p }: TextProps & { w?: keyof typeof F }) {
+  return <Text {...p} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15, lineHeight: 23 }, style]} />;
+}
+
+export const Container = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
+  <View style={[{ width: '100%', maxWidth: MAX, alignSelf: 'center', paddingHorizontal: 20 }, style]}>{children}</View>
+);
+
+export function SectionTitle({ first, accent, sub }: { first: string; accent: string; sub?: string }) {
+  return (
+    <View style={{ alignItems: 'center', marginBottom: 24 }}>
+      <T w="bold" accessibilityRole="header" style={{ fontSize: 30, lineHeight: 38, textAlign: 'center' }}>
+        {first} <Text style={{ color: C.blue }}>{accent}</Text>
+      </T>
+      {sub ? <T style={{ color: C.muted, marginTop: 4, textAlign: 'center' }}>{sub}</T> : null}
+    </View>
+  );
+}
+
+type BtnProps = { label: string; onPress?: () => void; href?: Href; url?: string; kind?: 'orange' | 'navy' | 'outline' | 'light'; style?: StyleProp<ViewStyle>; disabled?: boolean; textStyle?: StyleProp<TextStyle> };
+export function Button({ label, onPress, href, url, kind = 'orange', style, disabled, textStyle }: BtnProps) {
+  const bg = { orange: C.orange, navy: C.navy, outline: 'transparent', light: C.white }[kind];
+  const fg = { orange: C.white, navy: C.white, outline: C.navy, light: C.navy }[kind];
+  const s = [styles.btn, { backgroundColor: bg, borderColor: kind === 'outline' ? C.navy : bg, opacity: disabled ? 0.6 : 1 }, style];
+  const text = <T w="semi" style={[{ color: fg, fontSize: 16 }, textStyle]}>{label}</T>;
+  if (href) return <Link href={href} asChild><Pressable style={StyleSheet.flatten(s)} accessibilityRole="link">{text}</Pressable></Link>;
+  return (
+    <Pressable style={s} disabled={disabled} accessibilityRole={url ? 'link' : 'button'}
+      onPress={url ? () => Linking.openURL(url) : onPress}>{text}</Pressable>
+  );
+}
+
+export function Field({ label, style, ...p }: TextInputProps & { label: string }) {
+  return (
+    <View style={{ gap: 6, flexGrow: 1 }}>
+      <T w="medium" style={{ fontSize: 13, color: C.muted }}>{label}</T>
+      <TextInput placeholderTextColor="#7b879c" accessibilityLabel={label} {...p}
+        style={[styles.input, p.multiline && { minHeight: 110, textAlignVertical: 'top' }, style]} />
+    </View>
+  );
+}
+
+export const Chip = ({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) => (
+  <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!active }}
+    style={[styles.chip, active && { backgroundColor: C.navy, borderColor: C.navy }]}>
+    <T w="medium" style={{ fontSize: 14, color: active ? C.white : C.navy }}>{label}</T>
+  </Pressable>
+);
+
+export const styles = StyleSheet.create({
+  btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
+  input: { borderWidth: 1, borderColor: '#cfd9e8', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, fontSize: 15, fontFamily: F.regular, color: C.ink, backgroundColor: C.white },
+  chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: '#cdd8ea', backgroundColor: C.white, justifyContent: 'center' },
+  card: { backgroundColor: C.white, borderRadius: 14, overflow: 'hidden' },
+});

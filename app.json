@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "My India Trips",
+    "slug": "myindiatrips",
+    "version": "1.0.0",
+    "runtimeVersion": "1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "myindiatrips",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#0d3b7a" },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.myindiatrips.app" },
+    "android": {
+      "package": "com.myindiatrips.app",
+      "versionCode": 1,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0d3b7a" },
+      "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.SYSTEM_ALERT_WINDOW"]
+    },
+    "web": { "favicon": "./assets/favicon.png", "output": "single", "bundler": "metro" },
+    "plugins": [["expo-router", { "origin": "https://new.myindiatrips.com/" }], "expo-font", "expo-updates"],
+    "updates": {
+      "url": "https://new.myindiatrips.com/updates/manifest",
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
+    "extra": { "apiUrl": "https://new.myindiatrips.com" }
+  }
+}

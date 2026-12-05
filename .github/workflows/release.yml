@@ -1,0 +1,62 @@
+name: Release website + app update
+
+# Every push to main: builds the website, the over-the-air update the Android and
+# iOS apps download on their next launch, and the server, then pushes them to the
+# `production` branch. Hostinger auto-deploys new.myindiatrips.com from that branch.
+# Also re-runs after an Android build so /download/android serves the new APK.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Android app"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Fetch the latest Android APK (if one was built)
+        run: |
+          RUN_ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&status=success&per_page=1" -q '.workflow_runs[0].id' || true)
+          if [ -n "$RUN_ID" ] && gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n myindiatrips-android -D apk; then
+            echo "ANDROID_APK=$PWD/$(ls apk/*.apk | head -1)" >> "$GITHUB_ENV"
+          else
+            echo "::notice::No Android APK yet; the website and app update still deploy."
+          fi
+
+      - run: node scripts/build-release.mjs
+
+      - name: Push to the production branch
+        working-directory: release
+        run: |
+          git init -q -b production
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Release ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" production

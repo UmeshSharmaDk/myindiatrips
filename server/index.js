@@ -1,0 +1,223 @@
+// My India Trips server: JSON API, admin API, app updates and the web build. No dependencies.
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const store = require('./store');
+const updates = require('./updates');
+
+const WEB = process.env.WEB_DIR || path.join(__dirname, '..', 'dist');
+const RELEASES = process.env.APP_RELEASE_DIR || path.join(__dirname, '..', 'app-release');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml' };
+const STATUSES = ['new', 'contacted', 'confirmed', 'closed'];
+
+// ---------- helpers ----------
+function send(res, status, body, headers = {}) {
+  const isBuf = Buffer.isBuffer(body) || typeof body === 'string';
+  res.writeHead(status, { 'X-Content-Type-Options': 'nosniff', ...(isBuf ? {} : { 'Content-Type': 'application/json' }), ...headers });
+  res.end(isBuf ? body : JSON.stringify(body));
+}
+const fail = (res, status, error) => send(res, status, { error });
+
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', (c) => { size += c.length; if (size > limit) { reject(Object.assign(new Error('too large'), { status: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks)) : {}); } catch { reject(Object.assign(new Error('bad json'), { status: 400 })); } });
+    req.on('error', reject);
+  });
+}
+
+// ponytail: in-memory rate limit, resets on restart; fine for one small server.
+const hits = new Map();
+function limited(key, max, windowMs) {
+  const now = Date.now(); const h = (hits.get(key) || []).filter((t) => now - t < windowMs);
+  h.push(now); hits.set(key, h);
+  return h.length > max;
+}
+const ip = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+
+// Admin tokens: "<expiry>.<hmac>", keyed on ADMIN_PASSWORD so changing it signs everyone out.
+const sign = (exp) => crypto.createHmac('sha256', 'mit-admin:' + process.env.ADMIN_PASSWORD).update(String(exp)).digest('hex');
+function isAdmin(req) {
+  if (!process.env.ADMIN_PASSWORD) return false;
+  const [exp, mac] = String(req.headers.authorization || '').replace(/^Bearer /, '').split('.');
+  if (!exp || !mac || Number(exp) < Date.now()) return false;
+  const want = Buffer.from(sign(exp)); const got = Buffer.from(mac);
+  return want.length === got.length && crypto.timingSafeEqual(want, got);
+}
+
+const str = (v, max = 5000) => String(v ?? '').slice(0, max).trim();
+const strList = (v, max = 60) => (Array.isArray(v) ? v : []).slice(0, max).map((x) => str(x, 2000)).filter(Boolean);
+const slugify = (s) => str(s, 120).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function cleanTour(t, slug) {
+  return {
+    slug, title: str(t.title, 200) || slug, category: slugify(t.category) || 'other', duration: str(t.duration, 80),
+    location: str(t.location, 120), price: Math.max(0, Math.round(Number(t.price) || 0)),
+    regularPrice: Math.max(0, Math.round(Number(t.regularPrice) || 0)), image: str(t.image, 500), gallery: strList(t.gallery, 20),
+    summary: str(t.summary, 600), description: str(t.description, 20000), highlights: strList(t.highlights), included: strList(t.included),
+    excluded: strList(t.excluded),
+    itinerary: (Array.isArray(t.itinerary) ? t.itinerary : []).slice(0, 40).map((d) => ({ title: str(d?.title, 200), details: str(d?.details, 4000) })).filter((d) => d.title),
+    published: t.published !== false, featured: !!t.featured,
+  };
+}
+const card = ({ slug, title, category, duration, location, price, regularPrice, image, summary, featured }) =>
+  ({ slug, title, category, duration, location, price, regularPrice, image, summary, featured });
+
+function newEnquiryId() {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let id; do { id = 'MIT-' + Array.from(crypto.randomBytes(6), (b) => abc[b % abc.length]).join(''); }
+  while (store.db.enquiries.some((e) => e.id === id));
+  return id;
+}
+
+// ---------- API ----------
+async function api(req, res, url) {
+  const p = url.pathname; const m = req.method; const db = store.db;
+
+  if (m === 'GET' && p === '/api/site') {
+    return send(res, 200, { settings: db.settings, categories: db.categories, tours: db.tours.filter((t) => t.published).map(card) },
+      { 'Cache-Control': 'no-cache' });
+  }
+  let r;
+  if (m === 'GET' && (r = p.match(/^\/api\/tours\/([a-z0-9-]+)$/))) {
+    const t = db.tours.find((x) => x.slug === r[1] && x.published);
+    return t ? send(res, 200, t) : fail(res, 404, 'Tour not found');
+  }
+  if (m === 'POST' && p === '/api/enquiries') {
+    if (limited('enq:' + ip(req), 8, 3600e3)) return fail(res, 429, 'Too many enquiries, please WhatsApp us instead.');
+    const b = await readBody(req, 20e3);
+    if (b.website) return send(res, 200, { id: 'MIT-THANKYOU' }); // honeypot: bots fill the hidden field
+    const name = str(b.name, 100); const phone = str(b.phone, 30);
+    if (!name || !/^[+\d][\d\s-]{6,}$/.test(phone)) return fail(res, 400, 'Please enter your name and a valid phone number.');
+    const e = { id: newEnquiryId(), name, phone, email: str(b.email, 120), tour: str(b.tour, 200), travelDate: str(b.travelDate, 40),
+      people: str(b.people, 40), message: str(b.message, 2000), status: 'new', note: '', createdAt: new Date().toISOString() };
+    db.enquiries.unshift(e); store.save();
+    return send(res, 201, { id: e.id });
+  }
+  if (m === 'GET' && (r = p.match(/^\/api\/enquiries\/(MIT-[A-Z0-9]{6})$/))) {
+    if (limited('track:' + ip(req), 30, 600e3)) return fail(res, 429, 'Too many lookups');
+    const e = db.enquiries.find((x) => x.id === r[1]);
+    return e ? send(res, 200, { id: e.id, status: e.status, tour: e.tour, travelDate: e.travelDate, createdAt: e.createdAt, note: e.note })
+      : fail(res, 404, 'No enquiry with that ID');
+  }
+  if (m === 'GET' && p === '/api/app/android') {
+    try { return send(res, 200, JSON.parse(fs.readFileSync(path.join(RELEASES, 'android', 'latest.json'), 'utf8'))); }
+    catch { return fail(res, 404, 'No Android release yet'); }
+  }
+
+  // ----- admin -----
+  if (m === 'POST' && p === '/api/admin/login') {
+    if (limited('login:' + ip(req), 10, 900e3)) return fail(res, 429, 'Too many attempts, try again in 15 minutes.');
+    const b = await readBody(req, 2e3); const pass = process.env.ADMIN_PASSWORD;
+    if (!pass) return fail(res, 503, 'Admin password is not set on the server yet.');
+    const a = crypto.createHash('sha256').update(String(b.password || '')).digest();
+    const z = crypto.createHash('sha256').update(pass).digest();
+    if (!crypto.timingSafeEqual(a, z)) return fail(res, 401, 'Wrong password');
+    const exp = Date.now() + 7 * 864e5;
+    return send(res, 200, { token: `${exp}.${sign(exp)}` });
+  }
+  if (!p.startsWith('/api/admin/')) return fail(res, 404, 'Not found');
+  if (!isAdmin(req)) return fail(res, 401, 'Please sign in');
+
+  if (m === 'GET' && p === '/api/admin/data') return send(res, 200, db, { 'Cache-Control': 'no-store' });
+  if (m === 'PUT' && (r = p.match(/^\/api\/admin\/tours\/([a-z0-9-]+)$/))) {
+    const b = await readBody(req, 300e3);
+    const slug = slugify(b.slug) || r[1];
+    if (slug !== r[1] && db.tours.some((t) => t.slug === slug)) return fail(res, 409, 'Another tour already uses that web address');
+    const tour = cleanTour(b, slug); const i = db.tours.findIndex((t) => t.slug === r[1]);
+    if (i >= 0) db.tours[i] = tour; else db.tours.unshift(tour);
+    store.save(); return send(res, 200, tour);
+  }
+  if (m === 'DELETE' && (r = p.match(/^\/api\/admin\/tours\/([a-z0-9-]+)$/))) {
+    db.tours = db.tours.filter((t) => t.slug !== r[1]); store.save(); return send(res, 200, { ok: true });
+  }
+  if (m === 'PUT' && p === '/api/admin/settings') {
+    const b = await readBody(req, 200e3);
+    // Settings are free-form content edited only by the admin; keep known keys, cap sizes.
+    const s = { ...db.settings };
+    for (const k of ['phone', 'whatsapp', 'email', 'address', 'tagline', 'heroTitle', 'heroAccent', 'heroText']) if (k in b) s[k] = str(b[k], 600);
+    if (Array.isArray(b.heroSlides)) s.heroSlides = b.heroSlides.slice(0, 10).map((x) => ({ image: str(x?.image, 500), caption: str(x?.caption, 120) })).filter((x) => x.image);
+    if (Array.isArray(b.destinations)) s.destinations = b.destinations.slice(0, 12).map((x) => ({ name: str(x?.name, 60), image: str(x?.image, 500), category: slugify(x?.category) })).filter((x) => x.name);
+    if (Array.isArray(b.reviews)) s.reviews = b.reviews.slice(0, 30).map((x) => ({ name: str(x?.name, 80), city: str(x?.city, 60), text: str(x?.text, 800), rating: Math.min(5, Math.max(1, Number(x?.rating) || 5)) })).filter((x) => x.name && x.text);
+    if ('gallery' in b) s.gallery = strList(b.gallery, 24);
+    if ('whyUs' in b) s.whyUs = strList(b.whyUs, 8);
+    db.settings = s; store.save(); return send(res, 200, s);
+  }
+  if (m === 'PUT' && (r = p.match(/^\/api\/admin\/enquiries\/(MIT-[A-Z0-9]{6})$/))) {
+    const b = await readBody(req, 10e3); const e = db.enquiries.find((x) => x.id === r[1]);
+    if (!e) return fail(res, 404, 'Not found');
+    if (STATUSES.includes(b.status)) e.status = b.status;
+    if ('note' in b) e.note = str(b.note, 1000);
+    store.save(); return send(res, 200, e);
+  }
+  if (m === 'POST' && p === '/api/admin/upload') {
+    const b = await readBody(req, 12e6);
+    const buf = Buffer.from(String(b.data || '').replace(/^data:[^,]+,/, ''), 'base64');
+    const ext = buf[0] === 0xff && buf[1] === 0xd8 ? 'jpg' : buf.subarray(0, 4).toString('hex') === '89504e47' ? 'png'
+      : buf.subarray(8, 12).toString() === 'WEBP' ? 'webp' : null;
+    if (!ext || buf.length > 8e6) return fail(res, 400, 'Upload a JPG, PNG or WebP photo under 8 MB.');
+    const name = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 20) + '.' + ext;
+    fs.writeFileSync(path.join(store.UPLOADS, name), buf);
+    return send(res, 201, { url: '/uploads/' + name });
+  }
+  return fail(res, 404, 'Not found');
+}
+
+// ---------- static ----------
+function serveFile(res, file, cache) {
+  fs.readFile(file, (err, data) => {
+    if (err) return fail(res, 404, 'Not found');
+    send(res, 200, data, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': cache });
+  });
+}
+const inside = (root, rel) => { const f = path.resolve(root, '.' + rel); return f.startsWith(path.resolve(root) + path.sep) ? f : null; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// The web build is a single-page app; give search engines and link previews a real title per tour.
+function serveApp(res, pathname) {
+  fs.readFile(path.join(WEB, 'index.html'), 'utf8', (err, html) => {
+    if (err) return send(res, 503, 'The website is being built. Please try again in a minute.', { 'Content-Type': 'text/plain' });
+    const t = pathname.match(/^\/tours\/([a-z0-9-]+)\/?$/) && store.db.tours.find((x) => x.slug === pathname.split('/')[2] && x.published);
+    const title = t ? `${t.title} | My India Trips` : 'My India Trips | Tour packages for Himachal, Kashmir, Ladakh & more';
+    const desc = t ? (t.summary || t.title) : 'Manali, Shimla, Kashmir, Ladakh and pilgrimage tours with pickup from Delhi and Chandigarh. Book on WhatsApp.';
+    const img = t?.image || store.db.settings?.heroSlides?.[0]?.image || '';
+    const meta = `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta property="og:title" content="${esc(title)}">`
+      + `<meta property="og:description" content="${esc(desc)}">${img ? `<meta property="og:image" content="${esc(img)}">` : ''}`;
+    send(res, 200, html.replace(/<title>.*?<\/title>/s, meta), { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x');
+    const p = decodeURIComponent(url.pathname);
+    if (p.startsWith('/api/')) return await api(req, res, url);
+    const base = `https://${req.headers.host}`;
+    if (p === '/updates/manifest') { const r = await updates.handleManifest(req, url, /^(localhost|127\.)/.test(req.headers.host || '') ? `http://${req.headers.host}` : base); return send(res, r.status, r.body, r.headers); }
+    if (p === '/updates/assets') { const r = await updates.handleAsset(url); return send(res, r.status, r.body, r.headers); }
+    if (p.startsWith('/uploads/')) { const f = inside(store.UPLOADS, p.slice(8)); return f ? serveFile(res, f, 'public, max-age=31536000, immutable') : fail(res, 404, 'Not found'); }
+    if (p === '/download/android') {
+      try {
+        const info = JSON.parse(fs.readFileSync(path.join(RELEASES, 'android', 'latest.json'), 'utf8'));
+        return serveFile(res, path.join(RELEASES, 'android', path.basename(info.apkFile)), 'no-cache');
+      } catch { return fail(res, 404, 'No Android release yet'); }
+    }
+    const f = p !== '/' && inside(WEB, p);
+    if (f && fs.existsSync(f) && fs.statSync(f).isFile()) return serveFile(res, f, p.startsWith('/_expo/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
+    return serveApp(res, p);
+  } catch (e) {
+    if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : 'Server error');
+    if (!e.status) console.error(e);
+  }
+});
+
+store.load();
+if (require.main === module) {
+  const port = process.env.PORT || 3000;
+  server.listen(port, () => console.log('My India Trips on port ' + port));
+}
+module.exports = server;
