@@ -7,10 +7,12 @@ const store = require('./store');
 const updates = require('./updates');
 
 const WEB = process.env.WEB_DIR || path.join(__dirname, '..', 'dist');
+// Photos of the old WordPress site, on the same Hostinger account.
+const WP_UPLOADS = process.env.WP_UPLOADS_DIR || path.join(require('node:os').homedir(), 'domains', 'myindiatrips.com', 'public_html', 'wp-content', 'uploads');
 const RELEASES = process.env.APP_RELEASE_DIR || path.join(__dirname, '..', 'app-release');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml' };
+  '.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml' };
 const STATUSES = ['new', 'contacted', 'confirmed', 'closed'];
 
 // ---------- helpers ----------
@@ -175,16 +177,29 @@ function serveFile(res, file, cache) {
   });
 }
 const inside = (root, rel) => { const f = path.resolve(root, '.' + rel); return f.startsWith(path.resolve(root) + path.sep) ? f : null; };
+// A WordPress photo; when the original was removed, the largest resized copy WordPress made of it.
+function wpPhoto(rel) {
+  const f = /\.(jpe?g|png|webp|avif|gif)$/i.test(rel) && inside(WP_UPLOADS, rel);
+  if (!f) return null;
+  if (fs.existsSync(f)) return f;
+  const ext = path.extname(f), base = path.basename(f, ext) + '-';
+  try {
+    const best = fs.readdirSync(path.dirname(f)).filter((n) => n.startsWith(base) && /^\d+x\d+$|^scaled$/.test(n.slice(base.length, -path.extname(n).length)))
+      .map((n) => path.join(path.dirname(f), n)).sort((a, b) => fs.statSync(b).size - fs.statSync(a).size)[0];
+    return best || null;
+  } catch { return null; }
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // The web build is a single-page app; give search engines and link previews a real title per tour.
-function serveApp(res, pathname) {
+function serveApp(res, pathname, base) {
   fs.readFile(path.join(WEB, 'index.html'), 'utf8', (err, html) => {
     if (err) return send(res, 503, 'The website is being built. Please try again in a minute.', { 'Content-Type': 'text/plain' });
     const t = pathname.match(/^\/tours\/([a-z0-9-]+)\/?$/) && store.db.tours.find((x) => x.slug === pathname.split('/')[2] && x.published);
     const title = t ? `${t.title} | My India Trips` : 'My India Trips | Tour packages for Himachal, Kashmir, Ladakh & more';
     const desc = t ? (t.summary || t.title) : 'Manali, Shimla, Kashmir, Ladakh and pilgrimage tours with pickup from Delhi and Chandigarh. Book on WhatsApp.';
-    const img = t?.image || store.db.settings?.heroSlides?.[0]?.image || '';
+    let img = t?.image || store.db.settings?.heroSlides?.[0]?.image || '';
+    if (img.startsWith('/')) img = base + img;
     const meta = `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta property="og:title" content="${esc(title)}">`
       + `<meta property="og:description" content="${esc(desc)}">${img ? `<meta property="og:image" content="${esc(img)}">` : ''}`;
     send(res, 200, html.replace(/<title>.*?<\/title>/s, meta), { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
@@ -200,6 +215,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/updates/manifest') { const r = await updates.handleManifest(req, url, /^(localhost|127\.)/.test(req.headers.host || '') ? `http://${req.headers.host}` : base); return send(res, r.status, r.body, r.headers); }
     if (p === '/updates/assets') { const r = await updates.handleAsset(url); return send(res, r.status, r.body, r.headers); }
     if (p.startsWith('/uploads/')) { const f = inside(store.UPLOADS, p.slice(8)); return f ? serveFile(res, f, 'public, max-age=31536000, immutable') : fail(res, 404, 'Not found'); }
+    if (p.startsWith('/wp-content/uploads/')) { const f = wpPhoto(p.slice(19)); return f ? serveFile(res, f, 'public, max-age=2592000') : fail(res, 404, 'Not found'); }
     if (p === '/download/android') {
       try {
         const info = JSON.parse(fs.readFileSync(path.join(RELEASES, 'android', 'latest.json'), 'utf8'));
@@ -208,7 +224,7 @@ const server = http.createServer(async (req, res) => {
     }
     const f = p !== '/' && inside(WEB, p);
     if (f && fs.existsSync(f) && fs.statSync(f).isFile()) return serveFile(res, f, p.startsWith('/_expo/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
-    return serveApp(res, p);
+    return serveApp(res, p, base);
   } catch (e) {
     if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : 'Server error');
     if (!e.status) console.error(e);
