@@ -32,6 +32,9 @@ server.listen(0, async () => {
     assert.equal(photo.headers.get('content-type'), 'image/jpeg');
     assert.equal((await fetch(base + '/wp-content/uploads/2025/07/x.php')).status, 404);
 
+    assert.equal((await fetch(base + '/download/android')).status, 404, 'no APK in tests');
+    assert.match(await (await fetch(base + '/download/ios')).text(), /coming soon/);
+
     const tour = await call('GET', '/api/tours/kullu-manali-tour');
     assert.equal(tour.json.price, 13500);
 
