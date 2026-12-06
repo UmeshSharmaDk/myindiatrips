@@ -189,6 +189,21 @@ function wpPhoto(rel) {
     return best || null;
   } catch { return null; }
 }
+// When this server can't read the old site's folder, fetch the photo from the old site once (sending the
+// referrer its hotlink rule allows) and keep a copy next to the data file.
+const WP_CACHE = path.join(store.DATA_DIR, 'wp-cache');
+async function fetchWpPhoto(rel) {
+  const f = /\.(jpe?g|png|webp|avif|gif)$/i.test(rel) && inside(WP_CACHE, rel);
+  if (!f) return null;
+  if (fs.existsSync(f)) return f;
+  try {
+    const r = await fetch('https://myindiatrips.com/wp-content/uploads' + rel, { headers: { Referer: 'https://myindiatrips.com/' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return null;
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
+    return f;
+  } catch { return null; }
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // The web build is a single-page app; give search engines and link previews a real title per tour.
@@ -215,7 +230,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/updates/manifest') { const r = await updates.handleManifest(req, url, /^(localhost|127\.)/.test(req.headers.host || '') ? `http://${req.headers.host}` : base); return send(res, r.status, r.body, r.headers); }
     if (p === '/updates/assets') { const r = await updates.handleAsset(url); return send(res, r.status, r.body, r.headers); }
     if (p.startsWith('/uploads/')) { const f = inside(store.UPLOADS, p.slice(8)); return f ? serveFile(res, f, 'public, max-age=31536000, immutable') : fail(res, 404, 'Not found'); }
-    if (p.startsWith('/wp-content/uploads/')) { const f = wpPhoto(p.slice(19)); return f ? serveFile(res, f, 'public, max-age=2592000') : fail(res, 404, 'Not found'); }
+    if (p.startsWith('/wp-content/uploads/')) { const f = wpPhoto(p.slice(19)) || await fetchWpPhoto(p.slice(19)); return f ? serveFile(res, f, 'public, max-age=2592000') : fail(res, 404, 'Not found'); }
     if (p === '/download/android') {
       try {
         const info = JSON.parse(fs.readFileSync(path.join(RELEASES, 'android', 'latest.json'), 'utf8'));
@@ -232,6 +247,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 store.load();
+console.log('Old-site photos folder ' + WP_UPLOADS + (fs.existsSync(WP_UPLOADS) ? ' found' : ' NOT readable, fetching from myindiatrips.com'));
 if (require.main === module) {
   const port = process.env.PORT || 3000;
   server.listen(port, () => console.log('My India Trips on port ' + port));
