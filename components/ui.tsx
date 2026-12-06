@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle, type TextInputProps } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle, type TextInputProps } from 'react-native';
 import { Link, type Href } from 'expo-router';
 import { C, F, MAX } from '@/lib/theme';
 
@@ -7,14 +7,27 @@ export function T({ style, w = 'regular', ...p }: TextProps & { w?: keyof typeof
   return <Text {...p} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15, lineHeight: 23 }, style]} />;
 }
 
+/** Phone-width screen (website on a phone, and the Android/iOS apps). */
+export const useNarrow = () => useWindowDimensions().width < 700;
+
+/** Chips: one swipeable line on phones, wrapped and centred on wider screens. */
+export function ChipRow({ children }: { children: ReactNode }) {
+  if (useNarrow()) {
+    return <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }}
+      contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>{children}</ScrollView>;
+  }
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>{children}</View>;
+}
+
 export const Container = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
   <View style={[{ width: '100%', maxWidth: MAX, alignSelf: 'center', paddingHorizontal: 20 }, style]}>{children}</View>
 );
 
 export function SectionTitle({ first, accent, sub }: { first: string; accent: string; sub?: string }) {
+  const narrow = useNarrow();
   return (
-    <View style={{ alignItems: 'center', marginBottom: 24 }}>
-      <T w="bold" accessibilityRole="header" style={{ fontSize: 30, lineHeight: 38, textAlign: 'center' }}>
+    <View style={{ alignItems: 'center', marginBottom: narrow ? 16 : 24 }}>
+      <T w="bold" accessibilityRole="header" style={{ fontSize: narrow ? 25 : 30, lineHeight: narrow ? 32 : 38, textAlign: 'center' }}>
         {first} <Text style={{ color: C.blue }}>{accent}</Text>
       </T>
       {sub ? <T style={{ color: C.muted, marginTop: 4, textAlign: 'center' }}>{sub}</T> : null}
