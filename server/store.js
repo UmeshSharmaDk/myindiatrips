@@ -1,0 +1,48 @@
+// JSON-file data store. One process, one file, written atomically.
+// ponytail: whole-file rewrite on each change; move to MySQL if admins ever edit concurrently at scale.
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+
+// Outside the deploy folder: Hostinger replaces the app's files on every deploy.
+const DATA_DIR = process.env.DATA_DIR || path.join(os.homedir(), 'myindiatrips-data');
+const FILE = path.join(DATA_DIR, 'db.json');
+const UPLOADS = path.join(DATA_DIR, 'uploads');
+const SEED = path.join(__dirname, '..', 'data', 'seed.json');
+// The old WordPress site blocks image requests from other sites (hotlink rule in its .htaccess),
+// so its photos are served by this server from the same Hostinger account instead: see /wp-content/uploads/ in index.js.
+const WP_URL = 'https://myindiatrips.com/wp-content/uploads/';
+const WP = '/wp-content/uploads/';
+// Photos for tours that were imported without any (from each tour's page and uploads on the old site): cover first, then gallery.
+const PHOTOS = {
+  'do-dham-yatra': ['2025/06/Badrinath-Temple-e1709057888390.jpg', '2025/09/Hemkund-Sahib-22.jpg', '2025/09/Gangotri-Wallpaper.jpg'],
+  'hemkund-sahib-yatra-journey-to-himalayas': ['2025/09/2017_10largeimg22_Sunday_2017_225818126.jpg', '2025/09/Hemkund-Sahib-22.jpg', '2025/09/laxman-temple-hemkund-sahib-6935608.jpg'],
+  'sapt-badri-yatra': ['2023/12/vishnu-temple-2779856_1920.jpg', '2025/06/Badrinath-Temple-e1709057888390.jpg'],
+  'yamunotri-gangotri-yatra': ['2025/09/847934040.jpg', '2025/09/UTDB_media_1736760607Yamunotri_under_banner_image.jpg', '2025/09/Gangotri-Wallpaper.jpg'],
+};
+
+let db;
+
+function load() {
+  fs.mkdirSync(UPLOADS, { recursive: true });
+  if (fs.existsSync(FILE)) {
+    db = JSON.parse(fs.readFileSync(FILE, 'utf8').replaceAll(WP_URL, WP));
+  } else {
+    db = { ...JSON.parse(fs.readFileSync(SEED, 'utf8')), enquiries: [] };
+  }
+  db.enquiries ||= [];
+  for (const t of db.tours) {
+    const [cover, ...gallery] = (PHOTOS[t.slug] || []).map((f) => WP + f);
+    if (!t.image && cover) { t.image = cover; if (!t.gallery?.length) t.gallery = gallery; }
+  }
+  save();
+  return db;
+}
+
+function save() {
+  const tmp = FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(db));
+  fs.renameSync(tmp, FILE);
+}
+
+module.exports = { load, save, get db() { return db; }, DATA_DIR, UPLOADS };
