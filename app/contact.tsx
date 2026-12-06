@@ -22,7 +22,7 @@ export default function Contact() {
         <Reveal><SectionTitle first="Contact" accent="Us" sub="Pickup from Delhi and Chandigarh: airport, railway station or bus stand." /></Reveal>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, justifyContent: 'center' }}>
           {items.map((it, i) => (
-            <Reveal key={it.title} kind="tilt" delay={i * 90} style={{ flexBasis: 240, flexGrow: 1, maxWidth: 300 }}>
+            <Reveal key={it.title} kind="tilt" delay={i * 90} style={{ flexBasis: 150, flexGrow: 1, maxWidth: 300 }}>
               <Tilt onPress={it.go} accessibilityLabel={`${it.title}: ${it.text}`} style={{ borderRadius: 14 }}>
                 <View style={{ backgroundColor: C.white, borderRadius: 14, padding: 22, gap: 8, alignItems: 'center', flex: 1 }}>
                   <Ionicons name={it.icon} size={30} color={C.navy} />

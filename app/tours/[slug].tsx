@@ -35,12 +35,30 @@ export default function TourPage() {
   const wa = site ? waLink(site.settings.whatsapp, `Hi My India Trips, I'm interested in "${tour.title}" (${tour.duration}). Please share details.`) : '';
   const wide = width >= 900;
 
+  // Phones: price and enquiry button stay on screen while reading the itinerary.
+  const bar = wide ? null : (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.line }}>
+      <View style={{ flex: 1 }}>
+        <T w="bold" style={{ fontSize: 20, lineHeight: 26, color: C.orangeText }}>{tour.price ? rupees(tour.price) : 'Price on request'}</T>
+        <T numberOfLines={1} style={{ fontSize: 12, lineHeight: 16, color: C.muted }}>{tour.price ? 'per person' : tour.duration}</T>
+      </View>
+      {wa ? (
+        <Pressable onPress={() => Linking.openURL(wa)} accessibilityRole="link" accessibilityLabel="Ask on WhatsApp"
+          style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#1a8f4c', alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="logo-whatsapp" size={24} color={C.white} />
+        </Pressable>
+      ) : null}
+      <Button label="Enquire" href={{ pathname: '/enquire', params: { tour: tour.title } }} style={{ paddingHorizontal: 26 }} />
+    </View>
+  );
+
   return (
-    <Page>
-      <Container style={{ paddingVertical: 28, gap: 20 }}>
+    <Page bottom={bar}>
+      <Container style={{ paddingVertical: wide ? 28 : 18, gap: wide ? 20 : 14 }}>
         <Reveal>
           <T style={{ color: C.muted, fontSize: 14 }}>{tour.location || site?.categories.find((c) => c.id === tour.category)?.name}</T>
           <T w="bold" accessibilityRole="header" style={{ fontSize: wide ? 34 : 26, lineHeight: wide ? 42 : 34 }}>{tour.title}</T>
+          {!wide && tour.duration ? <T w="medium" style={{ color: C.blue, fontSize: 14, marginTop: 2 }}>{tour.duration}</T> : null}
         </Reveal>
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: 24, alignItems: 'flex-start' }}>
           <View style={{ flex: 2, gap: 18, width: '100%' }}>
@@ -82,6 +100,7 @@ export default function TourPage() {
               </Section>
             ) : null}
           </View>
+          {wide ? (
           <Reveal kind="left" style={{ flex: 1, width: '100%', backgroundColor: C.white, borderRadius: 14, padding: 20, gap: 12 }}>
             <T style={{ color: C.muted }}>{tour.duration}</T>
             {tour.price ? (
@@ -94,6 +113,7 @@ export default function TourPage() {
             {wa ? <Button kind="outline" label="Ask on WhatsApp" onPress={() => Linking.openURL(wa)} /> : null}
             {site ? <T style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>Or call {site.settings.phone}</T> : null}
           </Reveal>
+          ) : null}
         </View>
       </Container>
     </Page>

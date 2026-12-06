@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C } from '@/lib/theme';
 import { img, rupees } from '@/lib/api';
 import type { Settings, TourCard as Card } from '@/lib/types';
-import { T } from './ui';
+import { T, useNarrow } from './ui';
 import { Reveal, Tilt, useScrollY } from './motion';
 
-export function TourCard({ t, catName, delay = 0 }: { t: Card; catName?: string; delay?: number }) {
+export function TourCard({ t, catName, delay = 0, width }: { t: Card; catName?: string; delay?: number; width?: number }) {
   const router = useRouter();
   return (
-    <Reveal kind="tilt" delay={delay} style={{ flexGrow: 1, flexBasis: 260, maxWidth: 400 }}>
+    <Reveal kind="tilt" delay={delay} style={width ? { width } : { flexGrow: 1, flexBasis: 260, maxWidth: 400 }}>
       <Tilt onPress={() => router.push(`/tours/${t.slug}`)} accessibilityLabel={`${t.title}, ${t.duration}`} style={{ borderRadius: 14 }}>
         <View style={s.card}>
           <View>
@@ -27,13 +27,7 @@ export function TourCard({ t, catName, delay = 0 }: { t: Card; catName?: string;
           <View style={{ padding: 16, gap: 4, flex: 1 }}>
             <T w="semi" numberOfLines={2} style={{ fontSize: 17, lineHeight: 24 }}>{t.title}</T>
             <T style={{ fontSize: 14, color: C.muted }}>{t.duration || ' '}</T>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
-              {t.price ? <>
-                <T w="bold" style={{ fontSize: 22, lineHeight: 30, color: C.orangeText }}>{rupees(t.price)}</T>
-                {t.regularPrice > t.price ? <T style={{ fontSize: 13, color: C.muted, textDecorationLine: 'line-through' }}>{rupees(t.regularPrice)}</T> : null}
-                <T style={{ fontSize: 13, color: C.muted }}>per person</T>
-              </> : <T w="semi" style={{ fontSize: 16, color: C.orangeText }}>Price on request</T>}
-            </View>
+            <View style={{ marginTop: 4 }}><Price t={t} size={22} /></View>
             <T w="semi" style={{ marginTop: 'auto', paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line, textAlign: 'center', color: C.blue, fontSize: 14 }}>View Details  →</T>
           </View>
         </View>
@@ -42,11 +36,61 @@ export function TourCard({ t, catName, delay = 0 }: { t: Card; catName?: string;
   );
 }
 
+const Price = ({ t, size }: { t: Card; size: number }) => t.price ? (
+  <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, flexWrap: 'wrap' }}>
+    <T w="bold" style={{ fontSize: size, lineHeight: size + 6, color: C.orangeText }}>{rupees(t.price)}</T>
+    {t.regularPrice > t.price ? <T style={{ fontSize: 12, color: C.muted, textDecorationLine: 'line-through' }}>{rupees(t.regularPrice)}</T> : null}
+    <T style={{ fontSize: 12, color: C.muted }}>per person</T>
+  </View>
+) : <T w="semi" style={{ fontSize: 14, color: C.orangeText }}>Price on request</T>;
+
+/** Phone list row: photo on the left, details on the right, so more tours fit on screen. */
+function TourRow({ t, catName, delay }: { t: Card; catName?: string; delay: number }) {
+  const router = useRouter();
+  return (
+    <Reveal delay={delay}>
+      <Pressable onPress={() => router.push(`/tours/${t.slug}`)} accessibilityRole="link" accessibilityLabel={`${t.title}, ${t.duration}`}
+        style={({ pressed }) => [s.row, pressed && { transform: [{ scale: 0.98 }] }]}>
+        <View style={{ width: 118, backgroundColor: C.soft }}>
+          {t.image ? <Image source={{ uri: img(t.image) }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          {t.regularPrice > t.price && t.price ? (
+            <View style={[s.badge, { top: 8, left: 8, backgroundColor: C.orange, paddingHorizontal: 7 }]}>
+              <T w="semi" style={{ fontSize: 11, color: C.white, lineHeight: 15 }}>{Math.round((1 - t.price / t.regularPrice) * 100)}% off</T>
+            </View>
+          ) : null}
+        </View>
+        <View style={{ flex: 1, padding: 12, gap: 2 }}>
+          {catName ? <T w="semi" style={{ fontSize: 11, lineHeight: 15, color: C.blue, textTransform: 'uppercase', letterSpacing: 0.5 }}>{catName}</T> : null}
+          <T w="semi" numberOfLines={2} style={{ fontSize: 15, lineHeight: 21 }}>{t.title}</T>
+          <T style={{ fontSize: 13, lineHeight: 18, color: C.muted }}>{t.duration || ' '}</T>
+          <View style={{ marginTop: 'auto', paddingTop: 4 }}><Price t={t} size={18} /></View>
+        </View>
+      </Pressable>
+    </Reveal>
+  );
+}
+
+/** Wide screens: card grid. Phones: compact list. */
 export function TourGrid({ tours, catName }: { tours: Card[]; catName?: (id: string) => string | undefined }) {
+  if (useNarrow()) {
+    return <View style={{ gap: 12 }}>{tours.map((t, i) => <TourRow key={t.slug} t={t} catName={catName?.(t.category)} delay={(i % 4) * 60} />)}</View>;
+  }
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, justifyContent: 'center' }}>
       {tours.map((t, i) => <TourCard key={t.slug} t={t} catName={catName?.(t.category)} delay={(i % 4) * 90} />)}
     </View>
+  );
+}
+
+/** Home page: swipeable row of cards on phones, grid elsewhere. */
+export function TourCarousel({ tours, catName }: { tours: Card[]; catName?: (id: string) => string | undefined }) {
+  const { width } = useWindowDimensions();
+  if (width >= 700) return <TourGrid tours={tours} catName={catName} />;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={Math.min(width * 0.78, 300) + 14} decelerationRate="fast"
+      style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingVertical: 10 }}>
+      {tours.map((t) => <TourCard key={t.slug} t={t} catName={catName?.(t.category)} width={Math.min(width * 0.78, 300)} />)}
+    </ScrollView>
   );
 }
 
@@ -74,7 +118,7 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
   }, [i]);
 
   const parallax = scrollY ? scrollY.interpolate({ inputRange: [0, 600], outputRange: [0, 160], extrapolate: 'clamp' }) : 0;
-  const height = width < 700 ? 620 : 600;
+  const height = width < 700 ? 510 : 600;
   return (
     <View style={{ height, overflow: 'hidden', backgroundColor: C.navy }}>
       <Animated.View style={{ ...StyleSheet.absoluteFillObject, top: -80, transform: [{ translateY: parallax as never }] }}>
@@ -101,6 +145,7 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
 }
 
 const s = StyleSheet.create({
+  row: { flexDirection: 'row', minHeight: 118, backgroundColor: C.white, borderRadius: 14, overflow: 'hidden', shadowColor: '#0d2a5c', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   card: { backgroundColor: C.white, borderRadius: 14, overflow: 'hidden', flex: 1 },
   badge: { position: 'absolute', top: 12, left: 12, backgroundColor: C.white, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
 });

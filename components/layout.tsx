@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Animated, Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Link, usePathname, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
 import { useSite } from '@/lib/site';
 import { waLink } from '@/lib/api';
-import { Container, T } from './ui';
+import { Container, T, useNarrow } from './ui';
 import { ScrollMotion, useScrollMotion } from './motion';
 
 const NAV: { label: string; href: Href }[] = [
@@ -33,7 +33,6 @@ export function Logo({ light }: { light?: boolean }) {
 function Header() {
   const { width } = useWindowDimensions();
   const wide = width >= 980;
-  const [open, setOpen] = useState(false);
   const path = usePathname();
   const { site } = useSite();
   const s = site?.settings;
@@ -47,7 +46,7 @@ function Header() {
           </Container>
         </View>
       ) : null}
-      <Container style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, gap: 16 }}>
+      <Container style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: wide ? 12 : 8, gap: 16 }}>
         <Logo />
         {wide ? (
           <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
@@ -62,24 +61,18 @@ function Header() {
               );
             })}
           </View>
-        ) : (
-          <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityLabel={open ? 'Close menu' : 'Open menu'} style={{ padding: 10 }}>
-            <Ionicons name={open ? 'close' : 'menu'} size={28} color={C.navy} />
-          </Pressable>
-        )}
+        ) : s ? (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Pressable onPress={() => Linking.openURL('tel:' + s.phone.replace(/\s/g, ''))} accessibilityRole="link" accessibilityLabel={`Call ${s.phone}`} style={[styles.round, { backgroundColor: C.soft }]}>
+              <Ionicons name="call" size={20} color={C.navy} />
+            </Pressable>
+            <Pressable onPress={() => Linking.openURL(waLink(s.whatsapp, 'Hi My India Trips, I want to plan a trip.'))} accessibilityRole="link" accessibilityLabel="Chat on WhatsApp" style={[styles.round, { backgroundColor: '#1a8f4c' }]}>
+              <Ionicons name="logo-whatsapp" size={22} color={C.white} />
+            </Pressable>
+          </View>
+        ) : null}
         {wide ? <Link href="/enquire" asChild><Pressable accessibilityRole="link" style={styles.cta}><T w="semi" style={{ color: C.white, fontSize: 14 }}>Plan My Trip</T></Pressable></Link> : null}
       </Container>
-      {!wide && open ? (
-        <Container style={{ paddingBottom: 12 }}>
-          {[...NAV, { label: 'Plan My Trip', href: '/enquire' as Href }].map((n) => (
-            <Link key={n.label} href={n.href} asChild onPress={() => setOpen(false)}>
-              <Pressable accessibilityRole="link" style={{ paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.line }}>
-                <T w="medium" style={{ fontSize: 16 }}>{n.label}</T>
-              </Pressable>
-            </Link>
-          ))}
-        </Container>
-      ) : null}
     </View>
   );
 }
@@ -110,21 +103,55 @@ function Footer() {
   );
 }
 
-/** Every public screen: header, scrolling content with scroll animations, footer, WhatsApp button. */
-export function Page({ children, hideFooter }: { children: ReactNode; hideFooter?: boolean }) {
+const TABS = [
+  { label: 'Home', href: '/', icon: 'home' },
+  { label: 'Tours', href: '/tours', icon: 'map' },
+  { label: 'Plan Trip', href: '/enquire', icon: 'paper-plane' },
+  { label: 'Track', href: '/track', icon: 'search' },
+  { label: 'Contact', href: '/contact', icon: 'call' },
+] as const;
+
+/** App-style bottom navigation on phones (website and apps). */
+function TabBar() {
+  const path = usePathname();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 4) }]} accessibilityRole="tablist">
+      {TABS.map((t) => {
+        const active = t.href === '/' ? path === '/' : path.startsWith(t.href);
+        const color = active ? C.orangeText : C.muted;
+        return (
+          <Link key={t.href} href={t.href} asChild>
+            <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} style={styles.tab}>
+              <Ionicons name={active ? t.icon : `${t.icon}-outline`} size={23} color={color} />
+              <T w={active ? 'semi' : 'medium'} style={{ fontSize: 11, lineHeight: 14, marginTop: 2, color }}>{t.label}</T>
+            </Pressable>
+          </Link>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Every public screen: header, scrolling content with scroll animations, footer, WhatsApp button.
+ *  On phones and tablets: bottom tab bar instead of the menu, and `bottom` (e.g. a price bar) sits above it. */
+export function Page({ children, hideFooter, bottom }: { children: ReactNode; hideFooter?: boolean; bottom?: ReactNode }) {
   const motion = useScrollMotion();
   const insets = useSafeAreaInsets();
+  const narrow = useNarrow();
+  const tabs = useWindowDimensions().width < 980; // same breakpoint as the header menu
   const { site } = useSite();
+  const native = Platform.OS !== 'web';
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: Platform.OS === 'web' ? 0 : insets.top }}>
+    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: native ? insets.top : 0 }}>
       <ScrollMotion value={motion.value}>
         <Animated.ScrollView onScroll={motion.onScroll} scrollEventThrottle={32} stickyHeaderIndices={[0]} onLayout={motion.notify}>
           <Header />
           {children}
-          {hideFooter ? null : <Footer />}
+          {hideFooter || (native && narrow) ? <View style={{ height: 24 }} /> : <Footer />}
         </Animated.ScrollView>
       </ScrollMotion>
-      {site ? (
+      {tabs ? <>{bottom}<TabBar /></> : site ? (
         <Pressable accessibilityRole="link" accessibilityLabel="Chat on WhatsApp"
           onPress={() => Linking.openURL(waLink(site.settings.whatsapp, 'Hi My India Trips, I want to plan a trip.'))}
           style={[styles.wa, { bottom: 20 + insets.bottom }]}>
@@ -135,9 +162,11 @@ export function Page({ children, hideFooter }: { children: ReactNode; hideFooter
   );
 }
 
-
 const styles = StyleSheet.create({
   nav: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
   cta: { backgroundColor: C.orange, paddingHorizontal: 18, minHeight: 44, borderRadius: 999, justifyContent: 'center' },
+  round: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  tabs: { flexDirection: 'row', backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.line, shadowColor: '#0d2a5c', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 10 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 8, paddingBottom: 4, minHeight: 54 },
   wa: { position: 'absolute', right: 20, width: 58, height: 58, borderRadius: 29, backgroundColor: '#1a8f4c', alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
 });

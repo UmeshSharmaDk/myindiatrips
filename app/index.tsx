@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Linking, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Page } from '@/components/layout';
-import { Button, Chip, Container, SectionTitle, T } from '@/components/ui';
+import { Button, Chip, ChipRow, Container, SectionTitle, T } from '@/components/ui';
 import { Float, Reveal, Tilt } from '@/components/motion';
-import { HeroSlider, TourGrid } from '@/components/tours';
+import { HeroSlider, TourCarousel } from '@/components/tours';
 import { useSite } from '@/lib/site';
 import { img, waLink } from '@/lib/api';
 import { C, F } from '@/lib/theme';
@@ -33,18 +33,31 @@ export default function Home() {
   const s = site.settings;
   const search = () => router.push({ pathname: '/tours', params: q.trim() ? { q: q.trim() } : {} });
   const narrow = width < 700;
+  const destinations = s.destinations.map((d, i) => (
+    <Reveal key={d.name} kind="tilt" delay={i * 80} style={narrow ? { width: 150 } : { flexGrow: 1, flexBasis: 190, maxWidth: 260 }}>
+      <Tilt depth={1.6} accessibilityLabel={`${d.name} tours`} onPress={() => router.push({ pathname: '/tours', params: d.category ? { category: d.category } : { q: d.name } })} style={{ borderRadius: 14 }}>
+        <View style={{ height: narrow ? 200 : 170, borderRadius: 14, overflow: 'hidden', backgroundColor: C.soft }}>
+          <Image source={{ uri: img(d.image) }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <View style={st.destLabel}>
+            <Ionicons name="location" size={16} color={C.white} />
+            <T w="semi" style={{ color: C.white, fontSize: 17 }}>{d.name}</T>
+          </View>
+        </View>
+      </Tilt>
+    </Reveal>
+  ));
 
   return (
     <Page>
       <HeroSlider s={s}>
-        <Container style={{ paddingTop: narrow ? 40 : 70 }}>
+        <Container style={{ paddingTop: narrow ? 28 : 70 }}>
           <Reveal kind="up">
-            <T w="black" accessibilityRole="header" style={{ fontSize: narrow ? 40 : 66, lineHeight: narrow ? 46 : 72, color: '#0d2a5c' }}>
-              {s.heroTitle}{'\n'}<T w="black" style={{ color: '#f07c0c', fontSize: narrow ? 40 : 66, lineHeight: narrow ? 46 : 72 }}>{s.heroAccent}</T>
+            <T w="black" accessibilityRole="header" style={{ fontSize: narrow ? 36 : 66, lineHeight: narrow ? 42 : 72, color: '#0d2a5c' }}>
+              {s.heroTitle}{'\n'}<T w="black" style={{ color: '#f07c0c', fontSize: narrow ? 36 : 66, lineHeight: narrow ? 42 : 72 }}>{s.heroAccent}</T>
             </T>
           </Reveal>
           <Reveal kind="up" delay={150}>
-            <T style={{ fontSize: 18, lineHeight: 27, maxWidth: 480, marginTop: 16 }}>{s.heroText}</T>
+            <T style={{ fontSize: narrow ? 16 : 18, lineHeight: narrow ? 24 : 27, maxWidth: 480, marginTop: narrow ? 10 : 16 }}>{s.heroText}</T>
           </Reveal>
         </Container>
         <View style={[st.search, narrow && { bottom: 24, flexDirection: 'column', alignItems: 'stretch' }]}>
@@ -58,40 +71,30 @@ export default function Home() {
         </View>
       </HeroSlider>
 
-      <Container style={{ paddingTop: 56 }}>
+      <Container style={{ paddingTop: narrow ? 36 : 56 }}>
         <Reveal><SectionTitle first="Popular" accent="Destinations" sub="Explore India's most loved travel destinations" /></Reveal>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'center' }}>
-          {s.destinations.map((d, i) => (
-            <Reveal key={d.name} kind="tilt" delay={i * 80} style={{ flexGrow: 1, flexBasis: narrow ? 150 : 190, maxWidth: 260 }}>
-              <Tilt depth={1.6} accessibilityLabel={`${d.name} tours`} onPress={() => router.push({ pathname: '/tours', params: d.category ? { category: d.category } : { q: d.name } })} style={{ borderRadius: 14 }}>
-                <View style={{ height: 170, borderRadius: 14, overflow: 'hidden', backgroundColor: C.soft }}>
-                  <Image source={{ uri: img(d.image) }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-                  <View style={st.destLabel}>
-                    <Ionicons name="location" size={16} color={C.white} />
-                    <T w="semi" style={{ color: C.white, fontSize: 17 }}>{d.name}</T>
-                  </View>
-                </View>
-              </Tilt>
-            </Reveal>
-          ))}
-        </View>
+        {narrow ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 20, paddingVertical: 8 }}>{destinations}</ScrollView>
+        ) : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'center' }}>{destinations}</View>}
       </Container>
 
-      <Container style={{ paddingTop: 64 }}>
+      <Container style={{ paddingTop: narrow ? 36 : 64 }}>
         <Reveal><SectionTitle first="Our Tour" accent="Packages" sub="Curated journeys for every traveller" /></Reveal>
-        <Reveal style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginBottom: 26 }}>
-          <Chip label="All" active={tab === 'all'} onPress={() => setTab('all')} />
-          {cats.map((c) => <Chip key={c.id} label={c.name} active={tab === c.id} onPress={() => setTab(c.id)} />)}
+        <Reveal style={{ marginBottom: narrow ? 12 : 26 }}>
+          <ChipRow>
+            <Chip label="All" active={tab === 'all'} onPress={() => setTab('all')} />
+            {cats.map((c) => <Chip key={c.id} label={c.name} active={tab === c.id} onPress={() => setTab(c.id)} />)}
+          </ChipRow>
         </Reveal>
-        <TourGrid tours={shown} catName={catName} />
+        <TourCarousel tours={shown} catName={catName} />
         <Reveal style={{ alignItems: 'center', marginTop: 30 }}>
           <Button kind="outline" label={`View all ${site.tours.length} tours`} href={tab === 'all' ? '/tours' : `/tours?category=${tab}`} />
         </Reveal>
       </Container>
 
-      <View style={{ backgroundColor: C.soft, marginTop: 64 }}>
+      <View style={{ backgroundColor: C.soft, marginTop: narrow ? 36 : 64 }}>
         <Container style={{ paddingVertical: 40, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
-          <Reveal kind="left" style={{ flexGrow: 3, flexBasis: 560 }}>
+          <Reveal kind="left" style={{ flexGrow: 3, flexBasis: 560, flexShrink: 1 }}>
             <T w="bold" accessibilityRole="header" style={{ fontSize: 24, color: C.navy, textAlign: 'center', marginBottom: 18 }}>Why Choose My India Trips?</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' }}>
               {s.whyUs.map((w, i) => (
@@ -110,7 +113,7 @@ export default function Home() {
 
       <Container style={{ paddingVertical: 48, flexDirection: 'row', flexWrap: 'wrap', gap: 32 }}>
         {s.reviews.length ? (
-          <Reveal kind="left" style={{ flexGrow: 1, flexBasis: 320, gap: 12 }}>
+          <Reveal kind="left" style={{ flexGrow: 1, flexBasis: 320, flexShrink: 1, gap: 12 }}>
             <T w="bold" accessibilityRole="header" style={{ fontSize: 22 }}>What Our Travellers Say</T>
             {s.reviews.slice(0, 2).map((r) => (
               <View key={r.name + r.text.slice(0, 10)} style={{ backgroundColor: C.white, borderRadius: 14, padding: 18, gap: 8 }}>
@@ -121,11 +124,11 @@ export default function Home() {
           </Reveal>
         ) : null}
         {s.gallery.length ? (
-          <Reveal style={{ flexGrow: 2, flexBasis: 480 }}>
+          <Reveal style={{ flexGrow: 2, flexBasis: 480, flexShrink: 1 }}>
             <T w="bold" accessibilityRole="header" style={{ fontSize: 22, marginBottom: 14 }}>Travel Gallery</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {s.gallery.slice(0, 8).map((g, i) => (
-                <Tilt key={g} depth={1.8} style={{ flexGrow: 1, flexBasis: narrow ? 140 : 180, height: 160, borderRadius: 10 }}>
+                <Tilt key={g} depth={1.8} style={{ flexGrow: 1, flexBasis: narrow ? 140 : 180, height: narrow ? 120 : 160, borderRadius: 10 }}>
                   <Image source={{ uri: img(g) }} style={{ flex: 1, borderRadius: 10 }} resizeMode="cover" accessibilityLabel={`Travel photo ${i + 1}`} />
                 </Tilt>
               ))}
@@ -137,7 +140,7 @@ export default function Home() {
       <View style={{ backgroundColor: C.navy }}>
         <Container style={{ paddingVertical: 30, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 20 }}>
           <Float><Ionicons name="airplane" size={52} color={C.white} /></Float>
-          <Reveal kind="left" style={{ flexGrow: 1, flexBasis: 300 }}>
+          <Reveal kind="left" style={{ flexGrow: 1, flexBasis: 300, flexShrink: 1 }}>
             <T w="bold" style={{ fontSize: 24, color: C.white }}>Plan Your Dream Trip Today!</T>
             <T style={{ color: '#c9d8f0' }}>Let us help you create unforgettable memories in Incredible India.</T>
           </Reveal>

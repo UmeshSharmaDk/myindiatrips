@@ -43,12 +43,12 @@ export default function Enquire() {
         ) : (
           <Reveal style={{ backgroundColor: C.white, borderRadius: 16, padding: 22, gap: 14 }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-              <View style={{ flexBasis: 260, flexGrow: 1 }}><Field label="Your name *" value={f.name} onChangeText={set('name')} autoComplete="name" /></View>
-              <View style={{ flexBasis: 260, flexGrow: 1 }}><Field label="Phone / WhatsApp *" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" /></View>
-              <View style={{ flexBasis: 260, flexGrow: 1 }}><Field label="Email" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" /></View>
-              <View style={{ flexBasis: 260, flexGrow: 1 }}><Field label="Tour" value={f.tour} onChangeText={set('tour')} placeholder="e.g. Manali 4N/5D" /></View>
-              <View style={{ flexBasis: 260, flexGrow: 1 }}><Field label="Travel dates" value={f.travelDate} onChangeText={set('travelDate')} placeholder="e.g. 20–25 Dec" /></View>
-              <View style={{ flexBasis: 260, flexGrow: 1 }}><Field label="Travellers" value={f.people} onChangeText={set('people')} placeholder="e.g. 2 adults, 1 child" /></View>
+              <View style={{ flexBasis: 260, flexGrow: 1, flexShrink: 1 }}><Field label="Your name *" value={f.name} onChangeText={set('name')} autoComplete="name" /></View>
+              <View style={{ flexBasis: 260, flexGrow: 1, flexShrink: 1 }}><Field label="Phone / WhatsApp *" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" /></View>
+              <View style={{ flexBasis: 260, flexGrow: 1, flexShrink: 1 }}><Field label="Email" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" /></View>
+              <View style={{ flexBasis: 260, flexGrow: 1, flexShrink: 1 }}><Field label="Tour" value={f.tour} onChangeText={set('tour')} placeholder="e.g. Manali 4N/5D" /></View>
+              <View style={{ flexBasis: 260, flexGrow: 1, flexShrink: 1 }}><Field label="Travel dates" value={f.travelDate} onChangeText={set('travelDate')} placeholder="e.g. 20–25 Dec" /></View>
+              <View style={{ flexBasis: 260, flexGrow: 1, flexShrink: 1 }}><Field label="Travellers" value={f.people} onChangeText={set('people')} placeholder="e.g. 2 adults, 1 child" /></View>
             </View>
             <Field label="Anything else?" value={f.message} onChangeText={set('message')} multiline />
             {/* Spam trap: hidden from people, bots fill it in. */}
