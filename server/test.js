@@ -6,6 +6,10 @@ const path = require('node:path');
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-'));
 process.env.ADMIN_PASSWORD = 'test-password';
+// A stand-in for the old WordPress uploads folder: one resized copy, original removed.
+process.env.WP_UPLOADS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-wp-'));
+fs.mkdirSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07'), { recursive: true });
+fs.writeFileSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07', 'MANALI-1536x1536.jpg'), 'jpg');
 const server = require('./index');
 
 server.listen(0, async () => {
@@ -20,6 +24,13 @@ server.listen(0, async () => {
     assert.equal(site.status, 200);
     assert.ok(site.json.tours.length >= 50, 'all imported tours are listed');
     assert.ok(!('itinerary' in site.json.tours[0]), 'list sends cards only');
+
+    assert.ok(site.json.tours.every((t) => t.image), 'every tour has a cover photo');
+    assert.ok(!JSON.stringify(site.json).includes('https://myindiatrips.com/wp-content'), 'old-site photos are served from here');
+    const photo = await fetch(base + '/wp-content/uploads/2025/07/MANALI.jpg');
+    assert.equal(photo.status, 200, 'falls back to the resized copy');
+    assert.equal(photo.headers.get('content-type'), 'image/jpeg');
+    assert.equal((await fetch(base + '/wp-content/uploads/2025/07/x.php')).status, 404);
 
     const tour = await call('GET', '/api/tours/kullu-manali-tour');
     assert.equal(tour.json.price, 13500);
