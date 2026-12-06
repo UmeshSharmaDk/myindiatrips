@@ -170,10 +170,10 @@ async function api(req, res, url) {
 }
 
 // ---------- static ----------
-function serveFile(res, file, cache) {
+function serveFile(res, file, cache, headers = {}) {
   fs.readFile(file, (err, data) => {
     if (err) return fail(res, 404, 'Not found');
-    send(res, 200, data, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': cache });
+    send(res, 200, data, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': cache, ...headers });
   });
 }
 const inside = (root, rel) => { const f = path.resolve(root, '.' + rel); return f.startsWith(path.resolve(root) + path.sep) ? f : null; };
@@ -204,6 +204,13 @@ async function fetchWpPhoto(rel) {
     return f;
   } catch { return null; }
 }
+const IOS_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My India Trips iPhone app | Coming soon</title><style>body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#0d3b7a;color:#fff;
+min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}main{padding:32px;max-width:420px}h1{font-size:28px;margin:0 0 12px}
+p{opacity:.9;line-height:1.5}a{display:block;margin:14px 0;padding:14px;border-radius:12px;background:#f07c0c;color:#fff;font-weight:700;text-decoration:none}
+a.alt{background:#25d366}</style></head><body><main><h1>iPhone app coming soon</h1><p>Our iPhone app is on its way to the App Store.
+Until then, browse every tour and book on our website or WhatsApp.</p><a href="/">Open the website</a>
+<a class="alt" href="https://wa.me/917357575724">Chat on WhatsApp</a></main></body></html>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // The web build is a single-page app; give search engines and link previews a real title per tour.
@@ -234,9 +241,14 @@ const server = http.createServer(async (req, res) => {
     if (p === '/download/android') {
       try {
         const info = JSON.parse(fs.readFileSync(path.join(RELEASES, 'android', 'latest.json'), 'utf8'));
-        return serveFile(res, path.join(RELEASES, 'android', path.basename(info.apkFile)), 'no-cache');
+        const apk = path.basename(info.apkFile);
+        // The APK type + file name make Android's browser offer to install it right after the download.
+        return serveFile(res, path.join(RELEASES, 'android', apk), 'no-cache', { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': `attachment; filename="${apk}"` });
       } catch { return fail(res, 404, 'No Android release yet'); }
     }
+    // Target of the iOS QR code. Without an Apple Developer account there is no installable iPhone app yet;
+    // once it is on the App Store / TestFlight, redirect this to that link (the printed QR codes keep working).
+    if (p === '/download/ios') return send(res, 200, IOS_PAGE, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
     const f = p !== '/' && inside(WEB, p);
     if (f && fs.existsSync(f) && fs.statSync(f).isFile()) return serveFile(res, f, p.startsWith('/_expo/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
     return serveApp(res, p, base);
