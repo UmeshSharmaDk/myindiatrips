@@ -2,7 +2,7 @@ name: Release website + app update
 
 # Every push to main: builds the website, the over-the-air update the Android and
 # iOS apps download on their next launch, and the server, then pushes them to the
-# `production` branch. Hostinger auto-deploys new.myindiatrips.com from that branch.
+# `production` branch. Hostinger auto-deploys myindiatrips.com from that branch.
 # Also re-runs after an Android build so /download/android serves the new APK.
 on:
   push:
