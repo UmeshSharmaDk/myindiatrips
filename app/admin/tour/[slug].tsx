@@ -88,7 +88,7 @@ export default function EditTour() {
       <View style={{ backgroundColor: C.white, borderRadius: 14, padding: 18, gap: 14 }}>
         <T w="semi" style={{ fontSize: 17 }}>Photos</T>
         <View style={{ flexDirection: 'row', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          {t.image ? <Image source={{ uri: img(t.image) }} style={{ width: 160, height: 104, borderRadius: 8 }} /> : null}
+          {t.image ? <Image source={{ uri: img(t.image) }} resizeMethod="resize" style={{ width: 160, height: 104, borderRadius: 8 }} /> : null}
           <View style={{ flex: 1, minWidth: 240 }}><Field label="Main photo (link)" value={t.image} onChangeText={(v) => set('image', v)} autoCapitalize="none" /></View>
           <Button kind="outline" label="Upload main photo" onPress={() => addPhoto('image')} />
         </View>

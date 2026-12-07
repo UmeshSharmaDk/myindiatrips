@@ -65,13 +65,13 @@ export default function TourPage() {
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: 24, alignItems: 'flex-start' }}>
           <View style={{ flex: 2, gap: 18, width: '100%' }}>
             <Reveal kind="zoom">
-              {photos.length ? <Image source={{ uri: img(photos[photo]) }} style={{ width: '100%', height: wide ? 440 : 260, borderRadius: 14 }} resizeMode="cover" accessibilityLabel={tour.title} /> : null}
+              {photos.length ? <Image source={{ uri: img(photos[photo]) }} resizeMethod="resize" style={{ width: '100%', height: wide ? 440 : 260, borderRadius: 14 }} resizeMode="cover" accessibilityLabel={tour.title} /> : null}
               {photos.length > 1 ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 10 }}>
                   {photos.map((p, i) => (
                     <Pressable key={p} onPress={() => setPhoto(i)} accessibilityRole="button" accessibilityLabel={`Photo ${i + 1}`}
                       style={{ borderRadius: 8, borderWidth: 3, borderColor: i === photo ? '#f07c0c' : 'transparent' }}>
-                      <Image source={{ uri: img(p) }} style={{ width: 96, height: 64, borderRadius: 5 }} />
+                      <Image source={{ uri: img(p) }} resizeMethod="resize" style={{ width: 96, height: 64, borderRadius: 5 }} />
                     </Pressable>
                   ))}
                 </ScrollView>

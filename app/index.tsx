@@ -46,7 +46,7 @@ export default function Home() {
     <Reveal key={d.name} kind="tilt" delay={i * 80} style={narrow ? { width: 150 } : { flexGrow: 1, flexBasis: 190, maxWidth: 260 }}>
       <Tilt depth={1.6} accessibilityLabel={`${d.name} tours`} onPress={() => router.push({ pathname: '/tours', params: byName || !d.category ? { q: d.name } : { category: d.category } })} style={{ borderRadius: 14 }}>
         <View style={{ height: narrow ? 200 : 170, borderRadius: 14, overflow: 'hidden', backgroundColor: C.soft }}>
-          <Image source={{ uri: img(d.image) }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <Image source={{ uri: img(d.image) }} resizeMethod="resize" style={StyleSheet.absoluteFill} resizeMode="cover" />
           <View style={st.destLabel}>
             <Ionicons name="location" size={16} color={C.white} />
             <View style={{ flex: 1 }}>
@@ -176,7 +176,7 @@ export default function Home() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {s.gallery.slice(0, 8).map((g, i) => (
                 <Tilt key={g} depth={1.8} style={{ flexGrow: 1, flexBasis: narrow ? 140 : 180, height: narrow ? 120 : 160, borderRadius: 10 }}>
-                  <Image source={{ uri: img(g) }} style={{ flex: 1, borderRadius: 10 }} resizeMode="cover" accessibilityLabel={`Travel photo ${i + 1}`} />
+                  <Image source={{ uri: img(g) }} resizeMethod="resize" style={{ flex: 1, borderRadius: 10 }} resizeMode="cover" accessibilityLabel={`Travel photo ${i + 1}`} />
                 </Tilt>
               ))}
             </View>

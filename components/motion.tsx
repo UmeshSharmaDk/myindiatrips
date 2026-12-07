@@ -2,42 +2,57 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Animated, Easing, Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewStyle, type StyleProp } from 'react-native';
 
 // Scroll position shared by every animation on a page. Works the same on web, Android and iOS.
-type Scroll = { y: Animated.Value; subscribe: (fn: () => void) => () => void };
+// On phones the scroll value is driven on the UI thread (parallax never waits for JS), and
+// scroll-in checks compare plain numbers instead of asking the native side for positions.
+const native = Platform.OS !== 'web';
+type Scroll = { y: Animated.Value; offset: () => number; subscribe: (fn: (y: number) => void) => () => void };
 const ScrollCtx = createContext<Scroll | null>(null);
 
 export function useScrollMotion() {
-  const y = useRef(new Animated.Value(0)).current;
-  const subs = useRef(new Set<() => void>()).current;
-  const value: Scroll = { y, subscribe: (fn) => { subs.add(fn); return () => { subs.delete(fn); }; } };
-  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y } } }], {
-    useNativeDriver: false,
-    listener: () => subs.forEach((fn) => fn()),
-  });
-  return { value, onScroll, notify: () => subs.forEach((fn) => fn()) };
+  return useRef((() => {
+    const y = new Animated.Value(0);
+    const subs = new Set<(y: number) => void>();
+    let last = 0;
+    const notify = () => subs.forEach((fn) => fn(last));
+    const value: Scroll = { y, offset: () => last, subscribe: (fn) => { subs.add(fn); return () => { subs.delete(fn); }; } };
+    const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y } } }], {
+      useNativeDriver: native,
+      listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => { last = e.nativeEvent.contentOffset.y; notify(); },
+    });
+    return { value, onScroll, notify };
+  })()).current;
 }
 export const ScrollMotion = ({ value, children }: { value: Scroll; children: ReactNode }) => <ScrollCtx.Provider value={value}>{children}</ScrollCtx.Provider>;
 export const useScrollY = () => useContext(ScrollCtx)?.y;
 
 type RevealKind = 'up' | 'tilt' | 'left' | 'zoom';
-/** Plays once when the block scrolls into view: fade up, 3D tilt up, slide in or zoom. */
-export function Reveal({ children, kind = 'up', delay = 0, style }: { children: ReactNode; kind?: RevealKind; delay?: number; style?: StyleProp<ViewStyle> }) {
+/** Plays once when the block scrolls into view: fade up, 3D tilt up, slide in or zoom.
+ *  `onShow` fires at the same moment (used to load more of a long list). */
+export function Reveal({ children, kind = 'up', delay = 0, style, onShow }: { children?: ReactNode; kind?: RevealKind; delay?: number; style?: StyleProp<ViewStyle>; onShow?: () => void }) {
   const ctx = useContext(ScrollCtx);
   const ref = useRef<View>(null);
   const t = useRef(new Animated.Value(0)).current;
   const [shown, setShown] = useState(false);
+  const top = useRef<number | null>(null); // position inside the page, measured once per layout
   const { height } = useWindowDimensions();
+
+  const done = useRef(false);
+  const check = (scroll: number) => {
+    if (done.current || top.current === null || top.current - scroll >= height * 0.92) return;
+    done.current = true;
+    setShown(true);
+    onShow?.();
+    Animated.timing(t, { toValue: 1, duration: 750, delay, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
+  };
+  const measure = () => ref.current?.measureInWindow((_x, y) => {
+    const scroll = ctx?.offset() ?? 0;
+    top.current = y + scroll;
+    check(scroll);
+  });
 
   useEffect(() => {
     if (shown) return;
-    const check = () => ref.current?.measureInWindow((_x, y) => {
-      if (y < height * 0.92) {
-        setShown(true);
-        Animated.timing(t, { toValue: 1, duration: 750, delay, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
-      }
-    });
-    const timer = setTimeout(check, 60); // items already on screen
-    const off = ctx?.subscribe(check);
-    return () => { clearTimeout(timer); off?.(); };
+    return ctx?.subscribe(check);
   }, [shown, height]);
 
   const lerp = (from: number, to = 0) => t.interpolate({ inputRange: [0, 1], outputRange: [from, to] });
@@ -48,7 +63,7 @@ export function Reveal({ children, kind = 'up', delay = 0, style }: { children: 
     zoom: [{ scale: lerp(0.85, 1) }],
   }[kind];
   return (
-    <Animated.View ref={ref as never} collapsable={false} style={{ ...StyleSheet.flatten(style), opacity: t, transform: transform as never }}>
+    <Animated.View ref={ref as never} collapsable={false} onLayout={shown ? undefined : measure} style={{ ...StyleSheet.flatten(style), opacity: t, transform: transform as never }}>
       {children}
     </Animated.View>
   );
@@ -59,9 +74,9 @@ export function Tilt({ children, style, onPress, depth = 1, accessibilityLabel }
   children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; depth?: number; accessibilityLabel?: string;
 }) {
   const a = useRef(new Animated.Value(0)).current;
-  const go = (v: number) => Animated.spring(a, { toValue: v, useNativeDriver: Platform.OS !== 'web', friction: 7, tension: 60 }).start();
+  const go = (v: number) => Animated.spring(a, { toValue: v, useNativeDriver: native, friction: 7, tension: 60 }).start();
   return (
-    <Pressable onPress={onPress} onHoverIn={() => go(1)} onHoverOut={() => go(0)} onPressIn={() => go(1)} onPressOut={() => go(0)}
+    <Pressable onPress={onPress} onHoverIn={native ? undefined : () => go(1)} onHoverOut={native ? undefined : () => go(0)} onPressIn={() => go(1)} onPressOut={() => go(0)}
       accessibilityRole={onPress ? 'link' : undefined} accessibilityLabel={accessibilityLabel} style={style}>
       <Animated.View style={{
         flex: 1,
@@ -71,7 +86,7 @@ export function Tilt({ children, style, onPress, depth = 1, accessibilityLabel }
           { rotateY: a.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${-9 * depth}deg`] }) },
           { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) },
         ],
-        shadowColor: '#0d2a5c', shadowOpacity: a.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.25] }) as never,
+        shadowColor: '#0d2a5c', shadowOpacity: native ? 0.12 : a.interpolate({ inputRange: [0, 1], outputRange: [0.08, 0.25] }) as never,
         shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 3,
       }}>
         {children}
@@ -85,8 +100,8 @@ export function Float({ children, range = 12, duration = 2600 }: { children: Rea
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
-      Animated.timing(v, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
-      Animated.timing(v, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
+      Animated.timing(v, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+      Animated.timing(v, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
     ]));
     loop.start(); return () => loop.stop();
   }, []);
