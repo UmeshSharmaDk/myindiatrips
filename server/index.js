@@ -7,8 +7,13 @@ const store = require('./store');
 const updates = require('./updates');
 
 const WEB = process.env.WEB_DIR || path.join(__dirname, '..', 'dist');
-// Photos of the old WordPress site, on the same Hostinger account.
-const WP_UPLOADS = process.env.WP_UPLOADS_DIR || path.join(require('node:os').homedir(), 'domains', 'myindiatrips.com', 'public_html', 'wp-content', 'uploads');
+// The old WordPress site on the same Hostinger account. Hostinger sets HOME to the website's own folder, so use the account's home.
+const WP_SITE = path.join(store.HOME, 'domains', 'myindiatrips.com', 'public_html');
+// A full copy of its files, made once before myindiatrips.com moved to this app (its database stays untouched in MySQL).
+const WP_BACKUP = path.join(store.HOME, 'wordpress-backup', 'public_html');
+// Where old-site photos are looked up, in order.
+const WP_UPLOADS = [process.env.WP_UPLOADS_DIR, path.join(WP_BACKUP, 'wp-content', 'uploads'), path.join(WP_SITE, 'wp-content', 'uploads'),
+  path.join(store.DATA_DIR, 'wp-cache')].filter(Boolean);
 const RELEASES = process.env.APP_RELEASE_DIR || path.join(__dirname, '..', 'app-release');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
@@ -189,8 +194,8 @@ function serveFile(res, file, cache, headers = {}) {
 }
 const inside = (root, rel) => { const f = path.resolve(root, '.' + rel); return f.startsWith(path.resolve(root) + path.sep) ? f : null; };
 // A WordPress photo; when the original was removed, the largest resized copy WordPress made of it.
-function wpPhoto(rel) {
-  const f = /\.(jpe?g|png|webp|avif|gif)$/i.test(rel) && inside(WP_UPLOADS, rel);
+function wpPhoto(root, rel) {
+  const f = /\.(jpe?g|png|webp|avif|gif)$/i.test(rel) && inside(root, rel);
   if (!f) return null;
   if (fs.existsSync(f)) return f;
   const ext = path.extname(f), base = path.basename(f, ext) + '-';
@@ -200,21 +205,7 @@ function wpPhoto(rel) {
     return best || null;
   } catch { return null; }
 }
-// When this server can't read the old site's folder, fetch the photo from the old site once (sending the
-// referrer its hotlink rule allows) and keep a copy next to the data file.
-const WP_CACHE = path.join(store.DATA_DIR, 'wp-cache');
-async function fetchWpPhoto(rel) {
-  const f = /\.(jpe?g|png|webp|avif|gif)$/i.test(rel) && inside(WP_CACHE, rel);
-  if (!f) return null;
-  if (fs.existsSync(f)) return f;
-  try {
-    const r = await fetch('https://myindiatrips.com/wp-content/uploads' + rel, { headers: { Referer: 'https://myindiatrips.com/' }, signal: AbortSignal.timeout(15000) });
-    if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) return null;
-    fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
-    return f;
-  } catch { return null; }
-}
+const findWpPhoto = (rel) => WP_UPLOADS.reduce((hit, root) => hit || wpPhoto(root, rel), null);
 const IOS_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My India Trips iPhone app | Coming soon</title><style>body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#0d3b7a;color:#fff;
 min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}main{padding:32px;max-width:420px}h1{font-size:28px;margin:0 0 12px}
@@ -258,7 +249,10 @@ const server = http.createServer(async (req, res) => {
     // www -> bare domain, and http -> https. Cloudflare's cf-visitor carries the visitor's real scheme;
     // x-forwarded-proto is not trusted here because the Hostinger proxy in between can rewrite it (redirect loop).
     const httpVisitor = /"scheme":"http"/.test(String(req.headers['cf-visitor'] || ''));
-    if (host.startsWith('www.') || httpVisitor) return send(res, 301, '', { Location: `https://${host.replace(/^www\./, '')}${req.url}` });
+    // SITE_HOST (myindiatrips.com on the live site): other names pointed at this app (www., the old new. subdomain) move to it.
+    // The API and app updates answer on every name, so installed apps that still call an old name keep working.
+    const want = process.env.SITE_HOST || host.replace(/^www\./, '');
+    if ((host !== want && !/^\/(api|updates)\//.test(p)) || httpVisitor) return send(res, 301, '', { Location: `https://${want}${req.url}` });
     if (p.startsWith('/api/')) return await api(req, res, url);
     const base = `https://${host}`;
     let r;
@@ -269,7 +263,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/updates/manifest') { const r = await updates.handleManifest(req, url, /^(localhost|127\.)/.test(req.headers.host || '') ? `http://${req.headers.host}` : base); return send(res, r.status, r.body, r.headers); }
     if (p === '/updates/assets') { const r = await updates.handleAsset(url); return send(res, r.status, r.body, r.headers); }
     if (p.startsWith('/uploads/')) { const f = inside(store.UPLOADS, p.slice(8)); return f ? serveFile(res, f, 'public, max-age=31536000, immutable') : fail(res, 404, 'Not found'); }
-    if (p.startsWith('/wp-content/uploads/')) { const f = wpPhoto(p.slice(19)) || await fetchWpPhoto(p.slice(19)); return f ? serveFile(res, f, 'public, max-age=2592000') : fail(res, 404, 'Not found'); }
+    if (p.startsWith('/wp-content/uploads/')) { const f = findWpPhoto(p.slice(19)); return f ? serveFile(res, f, 'public, max-age=2592000') : fail(res, 404, 'Not found'); }
     if (p === '/download/android') {
       try {
         const info = JSON.parse(fs.readFileSync(path.join(RELEASES, 'android', 'latest.json'), 'utf8'));
@@ -291,7 +285,14 @@ const server = http.createServer(async (req, res) => {
 });
 
 store.load();
-console.log('Old-site photos folder ' + WP_UPLOADS + (fs.existsSync(WP_UPLOADS) ? ' found' : ' NOT readable, fetching from myindiatrips.com'));
+// One-time backup of the old WordPress files, taken while they are still on the server.
+if (!fs.existsSync(WP_BACKUP) && fs.existsSync(path.join(WP_SITE, 'wp-config.php'))) {
+  fs.promises.cp(WP_SITE, WP_BACKUP + '.tmp', { recursive: true, preserveTimestamps: true, verbatimSymlinks: true })
+    .then(() => fs.promises.rename(WP_BACKUP + '.tmp', WP_BACKUP))
+    .then(() => console.log('Backed up the old WordPress site to ' + WP_BACKUP))
+    .catch((e) => console.error('WordPress backup failed', e));
+}
+console.log('Old-site photos: ' + WP_UPLOADS.map((d) => d + (fs.existsSync(d) ? ' (found)' : ' (missing)')).join(', '));
 if (require.main === module) {
   const port = process.env.PORT || 3000;
   server.listen(port, () => console.log('My India Trips on port ' + port));

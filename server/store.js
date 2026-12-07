@@ -4,8 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-// Outside the deploy folder: Hostinger replaces the app's files on every deploy.
-const DATA_DIR = process.env.DATA_DIR || path.join(os.homedir(), 'myindiatrips-data');
+// Outside the deploy folder: Hostinger replaces the app's files on every deploy. Hostinger sets HOME to the
+// website's own folder, so use the account's home: the data then stays put when the site moves to another domain.
+const HOME = (() => { try { return os.userInfo().homedir; } catch { return os.homedir(); } })();
+const DATA_DIR = process.env.DATA_DIR || path.join(HOME, 'myindiatrips-data');
+// Where earlier releases kept it (under the website's folder).
+const OLD_DATA_DIR = path.join(os.homedir(), 'myindiatrips-data');
 const FILE = path.join(DATA_DIR, 'db.json');
 const UPLOADS = path.join(DATA_DIR, 'uploads');
 const SEED = path.join(__dirname, '..', 'data', 'seed.json');
@@ -28,6 +32,10 @@ const PHOTOS = {
 let db;
 
 function load() {
+  if (!fs.existsSync(FILE) && OLD_DATA_DIR !== DATA_DIR && fs.existsSync(path.join(OLD_DATA_DIR, 'db.json'))) {
+    fs.cpSync(OLD_DATA_DIR, DATA_DIR, { recursive: true, preserveTimestamps: true });
+    console.log('Moved the data from ' + OLD_DATA_DIR + ' to ' + DATA_DIR);
+  }
   fs.mkdirSync(UPLOADS, { recursive: true });
   if (fs.existsSync(FILE)) {
     db = JSON.parse(fs.readFileSync(FILE, 'utf8').replaceAll(WP_URL, WP));
@@ -71,4 +79,4 @@ function save() {
   fs.renameSync(tmp, FILE);
 }
 
-module.exports = { load, save, get db() { return db; }, DATA_DIR, UPLOADS };
+module.exports = { load, save, get db() { return db; }, HOME, DATA_DIR, UPLOADS };
