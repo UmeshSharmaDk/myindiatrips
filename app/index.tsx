@@ -5,9 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { Page } from '@/components/layout';
 import { Button, Chip, ChipRow, Container, SectionTitle, T } from '@/components/ui';
 import { Float, Reveal, Tilt } from '@/components/motion';
-import { HeroSlider, TourCarousel } from '@/components/tours';
+import { HeroSlider, QuickEnquiry, ThemeTiles, TourCarousel } from '@/components/tours';
 import { useSite } from '@/lib/site';
-import { img, waLink } from '@/lib/api';
+import { img, nights, searchTours, waLink } from '@/lib/api';
 import { C, F } from '@/lib/theme';
 
 export default function Home() {
@@ -25,6 +25,12 @@ export default function Home() {
     return [...site.tours.filter((t) => t.featured), ...site.tours.filter((t) => !t.featured && t.price)].slice(0, 12);
   }, [site, tab]);
 
+  const themes = useMemo(() => cats.map((c) => {
+    const list = site!.tours.filter((t) => t.category === c.id);
+    return { ...c, count: list.length, image: (list.find((t) => t.featured && t.image) || list.find((t) => t.image))?.image };
+  }), [site]);
+  const shortTrips = useMemo(() => (site?.tours || []).filter((t) => { const n = nights(t.duration); return n > 0 && n <= 3; }), [site]);
+
   if (!site) {
     return <Page hideFooter><View style={{ padding: 60, alignItems: 'center', gap: 14 }}>
       {error ? <><T>{error}</T><Button label="Try again" onPress={reload} /></> : <ActivityIndicator size="large" color={C.navy} />}
@@ -33,19 +39,31 @@ export default function Home() {
   const s = site.settings;
   const search = () => router.push({ pathname: '/tours', params: q.trim() ? { q: q.trim() } : {} });
   const narrow = width < 700;
-  const destinations = s.destinations.map((d, i) => (
+  const destinations = s.destinations.map((d, i) => {
+    const byName = searchTours(site.tours, d.name).length;
+    const count = byName || site.tours.filter((t) => t.category === d.category).length;
+    return (
     <Reveal key={d.name} kind="tilt" delay={i * 80} style={narrow ? { width: 150 } : { flexGrow: 1, flexBasis: 190, maxWidth: 260 }}>
-      <Tilt depth={1.6} accessibilityLabel={`${d.name} tours`} onPress={() => router.push({ pathname: '/tours', params: d.category ? { category: d.category } : { q: d.name } })} style={{ borderRadius: 14 }}>
+      <Tilt depth={1.6} accessibilityLabel={`${d.name} tours`} onPress={() => router.push({ pathname: '/tours', params: byName || !d.category ? { q: d.name } : { category: d.category } })} style={{ borderRadius: 14 }}>
         <View style={{ height: narrow ? 200 : 170, borderRadius: 14, overflow: 'hidden', backgroundColor: C.soft }}>
           <Image source={{ uri: img(d.image) }} style={StyleSheet.absoluteFill} resizeMode="cover" />
           <View style={st.destLabel}>
             <Ionicons name="location" size={16} color={C.white} />
-            <T w="semi" style={{ color: C.white, fontSize: 17 }}>{d.name}</T>
+            <View style={{ flex: 1 }}>
+              <T w="semi" numberOfLines={1} style={{ color: C.white, fontSize: 17, lineHeight: 22 }}>{d.name}</T>
+              {count ? <T style={{ color: '#dbe5f5', fontSize: 12, lineHeight: 16 }}>{count} {count === 1 ? 'tour' : 'tours'}</T> : null}
+            </View>
           </View>
         </View>
       </Tilt>
     </Reveal>
-  ));
+  ); });
+  const trust = [
+    { icon: 'map', big: `${site.tours.length}+`, small: 'tour packages' },
+    { icon: 'compass', big: `${cats.length}`, small: 'holiday themes' },
+    { icon: 'restaurant', big: 'Free', small: 'breakfast + dinner on core tours' },
+    { icon: 'car', big: 'Pickup', small: 'Delhi & Chandigarh' },
+  ] as const;
 
   return (
     <Page>
@@ -71,6 +89,25 @@ export default function Home() {
         </View>
       </HeroSlider>
 
+      <Container style={{ paddingTop: narrow ? 20 : 32 }}>
+        <Reveal style={st.trust}>
+          {trust.map((x) => (
+            <View key={x.small} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexBasis: narrow ? '45%' : 200, flexGrow: 1 }}>
+              <View style={st.trustIcon}><Ionicons name={x.icon} size={20} color={C.navy} /></View>
+              <View style={{ flex: 1 }}>
+                <T w="bold" style={{ fontSize: narrow ? 16 : 18, lineHeight: narrow ? 20 : 24, color: C.navy }}>{x.big}</T>
+                <T style={{ fontSize: 12, lineHeight: 16, color: C.muted }}>{x.small}</T>
+              </View>
+            </View>
+          ))}
+        </Reveal>
+      </Container>
+
+      <Container style={{ paddingTop: narrow ? 30 : 52 }}>
+        <Reveal><SectionTitle first="Holidays by" accent="Theme" sub="Pick the kind of trip you're dreaming of" /></Reveal>
+        <ThemeTiles themes={themes} />
+      </Container>
+
       <Container style={{ paddingTop: narrow ? 36 : 56 }}>
         <Reveal><SectionTitle first="Popular" accent="Destinations" sub="Explore India's most loved travel destinations" /></Reveal>
         {narrow ? (
@@ -91,6 +128,16 @@ export default function Home() {
           <Button kind="outline" label={`View all ${site.tours.length} tours`} href={tab === 'all' ? '/tours' : `/tours?category=${tab}`} />
         </Reveal>
       </Container>
+
+      {shortTrips.length ? (
+        <Container style={{ paddingTop: narrow ? 36 : 64 }}>
+          <Reveal><SectionTitle first="Short Trips from" accent="Delhi & Chandigarh" sub="2–3 night getaways, perfect for a long weekend" /></Reveal>
+          <TourCarousel tours={shortTrips.slice(0, 8)} catName={catName} />
+          <Reveal style={{ alignItems: 'center', marginTop: 24 }}>
+            <Button kind="outline" label="See all short trips" href="/tours?dur=short" />
+          </Reveal>
+        </Container>
+      ) : null}
 
       <View style={{ backgroundColor: C.soft, marginTop: narrow ? 36 : 64 }}>
         <Container style={{ paddingVertical: 40, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
@@ -138,16 +185,19 @@ export default function Home() {
       </Container>
 
       <View style={{ backgroundColor: C.navy }}>
-        <Container style={{ paddingVertical: 30, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 20 }}>
-          <Float><Ionicons name="airplane" size={52} color={C.white} /></Float>
-          <Reveal kind="left" style={{ flexGrow: 1, flexBasis: 300, flexShrink: 1 }}>
-            <T w="bold" style={{ fontSize: 24, color: C.white }}>Plan Your Dream Trip Today!</T>
-            <T style={{ color: '#c9d8f0' }}>Let us help you create unforgettable memories in Incredible India.</T>
+        <Container style={{ paddingVertical: narrow ? 28 : 44, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
+          <Reveal kind="left" style={{ flexGrow: 1, flexBasis: 320, flexShrink: 1, gap: 14 }}>
+            <Float><Ionicons name="airplane" size={52} color={C.white} /></Float>
+            <T w="bold" style={{ fontSize: narrow ? 24 : 30, lineHeight: narrow ? 32 : 38, color: C.white }}>Plan Your Dream Trip Today!</T>
+            <T style={{ color: '#c9d8f0' }}>Share your dates and we'll call you back with the best plan and price.</T>
+            <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+              <Button kind="light" label="WhatsApp" onPress={() => Linking.openURL(waLink(s.whatsapp, 'Hi My India Trips, I want to plan a trip.'))} />
+              <Button kind="light" label={`Call ${s.phone}`} url={'tel:' + s.phone.replace(/\s/g, '')} />
+            </View>
           </Reveal>
-          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
-            <Button label="Enquire Now" href="/enquire" />
-            <Button kind="light" label="WhatsApp" onPress={() => Linking.openURL(waLink(s.whatsapp, 'Hi My India Trips, I want to plan a trip.'))} />
-          </View>
+          <Reveal kind="zoom" style={{ backgroundColor: C.white, borderRadius: 16, padding: 18, flexGrow: 1, flexBasis: 360, flexShrink: 1, maxWidth: 620 }}>
+            <QuickEnquiry />
+          </Reveal>
         </Container>
       </View>
     </Page>
@@ -156,5 +206,7 @@ export default function Home() {
 
 const st = StyleSheet.create({
   search: { position: 'absolute', left: 20, right: 20, bottom: 40, maxWidth: 1000, alignSelf: 'center', marginHorizontal: 'auto', backgroundColor: C.white, borderRadius: 16, padding: 8, flexDirection: 'row', alignItems: 'center', gap: 8, shadowColor: '#0d2a5c', shadowOpacity: 0.2, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
+  trust: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, backgroundColor: C.white, borderRadius: 16, padding: 16, shadowColor: '#0d2a5c', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3 },
+  trustIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   destLabel: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingTop: 30, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(5,20,50,.55)' },
 });

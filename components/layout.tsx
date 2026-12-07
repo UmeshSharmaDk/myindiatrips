@@ -84,7 +84,16 @@ function Footer() {
     <View style={{ backgroundColor: C.navyDark, paddingTop: 32 }}>
       <Container style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 28, justifyContent: 'space-between', paddingBottom: 24 }}>
         <View style={{ gap: 8, minWidth: 220 }}><Logo light /><T style={{ color: '#c9d8f0', fontSize: 14 }}>{s?.address}</T></View>
+        {site ? (
+          <View style={{ gap: 8 }}>
+            <T w="semi" style={{ color: C.white, fontSize: 14 }}>Holidays by theme</T>
+            {site.categories.filter((c) => site.tours.some((t) => t.category === c.id)).map((c) => (
+              <Link key={c.id} href={{ pathname: '/tours', params: { category: c.id } }}><T style={{ color: '#dbe5f5', fontSize: 14 }}>{c.name}</T></Link>
+            ))}
+          </View>
+        ) : null}
         <View style={{ gap: 8 }}>
+          <T w="semi" style={{ color: C.white, fontSize: 14 }}>Quick links</T>
           {NAV.slice(1).map((n) => <Link key={n.label} href={n.href}><T style={{ color: '#dbe5f5', fontSize: 14 }}>{n.label}</T></Link>)}
         </View>
         {s ? (
