@@ -37,6 +37,10 @@ server.listen(0, async () => {
 
     const tour = await call('GET', '/api/tours/kullu-manali-tour');
     assert.equal(tour.json.price, 13500);
+    const added = await call('GET', '/api/tours/darjeeling-gangtok-4n-5d');
+    assert.equal(added.status, 200, 'tours from more-tours.json are added');
+    assert.ok(added.json.itinerary.length >= 5);
+    assert.ok(site.json.categories.some((c) => c.id === 'north-east'));
 
     assert.equal((await call('POST', '/api/enquiries', { name: 'A', phone: 'x' })).status, 400);
     const enq = await call('POST', '/api/enquiries', { name: 'Asha', phone: '+91 98765 43210', tour: 'Manali Tour' });

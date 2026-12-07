@@ -16,6 +16,7 @@ run('npx expo export --platform android --platform ios --output-dir dist-native'
 fs.cpSync('server', `${out}/server`, { recursive: true, filter: (f) => !f.endsWith('test.js') });
 fs.mkdirSync(`${out}/data`, { recursive: true });
 fs.copyFileSync('data/seed.json', `${out}/data/seed.json`);
+fs.copyFileSync('data/more-tours.json', `${out}/data/more-tours.json`);
 fs.cpSync('dist', `${out}/dist`, { recursive: true });
 
 const upd = `${out}/updates/${app.runtimeVersion}`;
