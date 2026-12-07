@@ -90,6 +90,12 @@ export default function SiteSettings() {
         ))}
         <Button kind="outline" label="+ Add a review" style={{ alignSelf: 'flex-start' }} onPress={() => set('reviews', [...s.reviews, { name: '', city: '', text: '', rating: 5 }])} />
       </Card>
+      <Card title="Policy pages (blank line between paragraphs, ## for a heading, - for a bullet)">
+        {([['privacy', 'Privacy Policy'], ['terms', 'Terms & Conditions'], ['refund', 'Cancellation & Refund Policy']] as const).map(([k, label]) => (
+          <Field key={k} label={label} value={s.policies?.[k] || ''} multiline style={{ minHeight: 220 }}
+            onChangeText={(v) => set('policies', { ...s.policies, [k]: v })} />
+        ))}
+      </Card>
       {msg ? <T w="medium" style={{ color: msg.startsWith('Saved') ? '#1d6b3c' : '#b3261e' }}>{msg}</T> : null}
       <Button kind="navy" label="Save changes" onPress={save} style={{ alignSelf: 'flex-start' }} />
     </View>

@@ -35,6 +35,19 @@ server.listen(0, async () => {
     assert.equal((await fetch(base + '/download/android')).status, 404, 'no APK in tests');
     assert.match(await (await fetch(base + '/download/ios')).text(), /coming soon/);
 
+    const sm = await fetch(base + '/sitemap.xml');
+    const smText = await sm.text();
+    assert.equal(sm.headers.get('content-type'), 'application/xml');
+    assert.ok(smText.includes('/tours/kullu-manali-tour</loc>') && smText.includes('/privacy-policy</loc>'), 'sitemap lists tours and policies');
+    assert.match(await (await fetch(base + '/robots.txt')).text(), /Disallow: \/admin[\s\S]*Sitemap: https:\/\/.*\/sitemap\.xml/);
+    assert.ok(site.json.settings.policies.refund.includes('Cancellation charges'), 'policy texts come from the seed');
+    const old = await fetch(base + '/st_tour/kullu-manali-tour/', { redirect: 'manual' });
+    assert.equal(old.status, 301); assert.equal(old.headers.get('location'), '/tours/kullu-manali-tour');
+    assert.equal((await fetch(base + '/cancellation/', { redirect: 'manual' })).headers.get('location'), '/cancellation-refund-policy');
+    const www = await fetch(base + '/tours', { redirect: 'manual', headers: { 'cf-visitor': '{"scheme":"http"}' } });
+    assert.equal(www.status, 301, 'http visitors go to https');
+    assert.equal(www.headers.get('x-frame-options'), 'SAMEORIGIN');
+
     const tour = await call('GET', '/api/tours/kullu-manali-tour');
     assert.equal(tour.json.price, 13500);
 
