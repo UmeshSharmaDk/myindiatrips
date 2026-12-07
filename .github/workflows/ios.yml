@@ -3,7 +3,7 @@ name: iOS app
 # Builds the iOS app whenever app code changes on main (or when started by hand).
 # Without an Apple Developer account the IPA is unsigned: it proves the app builds
 # and can be signed later (or sideloaded). Installed apps get every change through
-# the over-the-air update from new.myindiatrips.com, same as Android.
+# the over-the-air update from myindiatrips.com, same as Android.
 on:
   push:
     branches: [main]

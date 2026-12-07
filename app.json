@@ -18,13 +18,13 @@
       "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "web": { "favicon": "./assets/favicon.png", "output": "single", "bundler": "metro" },
-    "plugins": [["expo-router", { "origin": "https://new.myindiatrips.com/" }], "expo-font", "expo-updates"],
+    "plugins": [["expo-router", { "origin": "https://myindiatrips.com/" }], "expo-font", "expo-updates"],
     "updates": {
-      "url": "https://new.myindiatrips.com/updates/manifest",
+      "url": "https://myindiatrips.com/updates/manifest",
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
     },
-    "extra": { "apiUrl": "https://new.myindiatrips.com" }
+    "extra": { "apiUrl": "https://myindiatrips.com" }
   }
 }

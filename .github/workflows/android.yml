@@ -2,7 +2,7 @@ name: Android app
 
 # Builds the Android APK whenever app code changes on main (or when started by hand).
 # Day-to-day changes reach installed apps without a new APK: the app downloads the
-# over-the-air update from new.myindiatrips.com (see release.yml) on launch.
+# over-the-air update from myindiatrips.com (see release.yml) on launch.
 on:
   push:
     branches: [main]
