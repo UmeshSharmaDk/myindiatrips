@@ -24,9 +24,9 @@ export const POLICY_LINKS = [
   { key: 'refund', label: 'Cancellation & Refund Policy', href: '/cancellation-refund-policy' },
 ] as const;
 
-// Owner's logo (transparent PNG, 1.92:1). Sits on a white chip over dark backgrounds.
-export function BrandLogo({ height, chip }: { height: number; chip?: boolean }) {
-  const img = <Image source={require('@/assets/logo.png')} accessibilityLabel="My India Trips" style={{ height, width: height * 1.92 }} resizeMode="contain" />;
+// Owner's logo (transparent PNG, 1.92:1). `light` = white "My India" for navy backgrounds.
+export function BrandLogo({ height, chip, light }: { height: number; chip?: boolean; light?: boolean }) {
+  const img = <Image source={light ? require('@/assets/logo-light.png') : require('@/assets/logo.png')} accessibilityLabel="My India Trips" style={{ height, width: height * 1.92 }} resizeMode="contain" />;
   return chip ? <View style={{ backgroundColor: C.white, borderRadius: 12, padding: 8, alignSelf: 'flex-start' }}>{img}</View> : img;
 }
 
@@ -34,7 +34,7 @@ export function Logo({ light }: { light?: boolean }) {
   const narrow = useNarrow();
   return (
     <Link href="/" accessibilityLabel="My India Trips home">
-      <BrandLogo height={light ? 64 : narrow ? 44 : 58} chip={light} />
+      <BrandLogo height={light ? 72 : narrow ? 44 : 58} light={light} />
     </Link>
   );
 }
