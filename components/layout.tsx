@@ -18,6 +18,12 @@ const NAV: { label: string; href: Href }[] = [
   { label: 'Contact', href: '/contact' },
 ];
 
+export const POLICY_LINKS = [
+  { key: 'privacy', label: 'Privacy Policy', href: '/privacy-policy' },
+  { key: 'terms', label: 'Terms & Conditions', href: '/terms-and-conditions' },
+  { key: 'refund', label: 'Cancellation & Refund Policy', href: '/cancellation-refund-policy' },
+] as const;
+
 export function Logo({ light }: { light?: boolean }) {
   const { site } = useSite();
   return (
@@ -84,7 +90,16 @@ function Footer() {
     <View style={{ backgroundColor: C.navyDark, paddingTop: 32 }}>
       <Container style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 28, justifyContent: 'space-between', paddingBottom: 24 }}>
         <View style={{ gap: 8, minWidth: 220 }}><Logo light /><T style={{ color: '#c9d8f0', fontSize: 14 }}>{s?.address}</T></View>
+        {site ? (
+          <View style={{ gap: 8 }}>
+            <T w="semi" style={{ color: C.white, fontSize: 14 }}>Holidays by theme</T>
+            {site.categories.filter((c) => site.tours.some((t) => t.category === c.id)).map((c) => (
+              <Link key={c.id} href={{ pathname: '/tours', params: { category: c.id } }}><T style={{ color: '#dbe5f5', fontSize: 14 }}>{c.name}</T></Link>
+            ))}
+          </View>
+        ) : null}
         <View style={{ gap: 8 }}>
+          <T w="semi" style={{ color: C.white, fontSize: 14 }}>Quick links</T>
           {NAV.slice(1).map((n) => <Link key={n.label} href={n.href}><T style={{ color: '#dbe5f5', fontSize: 14 }}>{n.label}</T></Link>)}
         </View>
         {s ? (
@@ -97,6 +112,9 @@ function Footer() {
         ) : null}
       </Container>
       <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,.12)', paddingVertical: 14 }}>
+        <Container style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 18, rowGap: 6, marginBottom: 8 }}>
+          {POLICY_LINKS.map((l) => <Link key={l.href} href={l.href}><T style={{ color: '#dbe5f5', fontSize: 13 }}>{l.label}</T></Link>)}
+        </Container>
         <T style={{ color: '#b9c8e2', fontSize: 13, textAlign: 'center' }}>© {new Date().getFullYear()} My India Trips. All rights reserved.</T>
       </View>
     </View>

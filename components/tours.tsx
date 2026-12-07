@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { C } from '@/lib/theme';
-import { img, rupees } from '@/lib/api';
+import { api, img, rupees, waLink } from '@/lib/api';
+import { useSite } from '@/lib/site';
 import type { Settings, TourCard as Card } from '@/lib/types';
-import { T, useNarrow } from './ui';
+import { Button, Field, T, useNarrow } from './ui';
 import { Reveal, Tilt, useScrollY } from './motion';
 
 export function TourCard({ t, catName, delay = 0, width }: { t: Card; catName?: string; delay?: number; width?: number }) {
@@ -144,7 +146,79 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
   );
 }
 
+/** Short enquiry (name, phone, dates) right where people are looking; the full form stays on /enquire. */
+export function QuickEnquiry({ tour = '', title = 'Get a free quote' }: { tour?: string; title?: string }) {
+  const { site } = useSite();
+  const [f, setF] = useState({ name: '', phone: '', travelDate: '', people: '', website: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
+  const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
+  const submit = async () => {
+    setBusy(true); setError('');
+    try { setDone((await api<{ id: string }>('/api/enquiries', { method: 'POST', body: { ...f, tour, message: 'Quick quote request' } })).id); }
+    catch (e) { setError((e as Error).message); }
+    setBusy(false);
+  };
+  if (done) {
+    return (
+      <View style={{ gap: 8, alignItems: 'center' }} accessibilityLiveRegion="polite">
+        <T w="bold" style={{ fontSize: 18, color: C.ink }}>Thank you! We'll call you soon.</T>
+        <T style={{ color: C.muted }}>Your enquiry ID</T>
+        <T w="black" selectable style={{ fontSize: 24, letterSpacing: 1, color: C.navy }}>{done}</T>
+        {site ? <Button kind="outline" label="Send on WhatsApp too" onPress={() => Linking.openURL(waLink(site.settings.whatsapp, `Hi My India Trips, my enquiry ID is ${done}. ${tour ? 'Tour: ' + tour : ''}`))} /> : null}
+      </View>
+    );
+  }
+  return (
+    <View style={{ gap: 10 }}>
+      <T w="bold" style={{ fontSize: 18, color: C.ink }}>{title}</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <View style={s.qf}><Field label="Your name *" value={f.name} onChangeText={set('name')} autoComplete="name" /></View>
+        <View style={s.qf}><Field label="Phone / WhatsApp *" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" /></View>
+        <View style={s.qf}><Field label="Travel dates" value={f.travelDate} onChangeText={set('travelDate')} placeholder="e.g. 20–25 Dec" /></View>
+        <View style={s.qf}><Field label="Travellers" value={f.people} onChangeText={set('people')} placeholder="e.g. 2 adults" /></View>
+      </View>
+      <TextInput value={f.website} onChangeText={set('website')} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={{ position: 'absolute', width: 1, height: 1, opacity: 0, left: -9999 }} tabIndex={-1} />
+      {error ? <T style={{ color: '#b3261e' }}>{error}</T> : null}
+      <Button label={busy ? 'Sending…' : 'Request a call back'} onPress={submit} disabled={busy || !f.name || !f.phone} />
+    </View>
+  );
+}
+
+const THEME_ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
+  himachal: 'snow', 'kashmir-ladakh': 'flag', honeymoon: 'heart', pilgrimage: 'flower', weekend: 'car',
+  uttarakhand: 'trail-sign', south: 'boat', rajasthan: 'sunny', other: 'compass',
+};
+
+/** Browse by theme: photo tiles with the number of tours in each. */
+export function ThemeTiles({ themes }: { themes: { id: string; name: string; count: number; image?: string }[] }) {
+  const router = useRouter();
+  const narrow = useNarrow();
+  const tiles = themes.map((c, i) => (
+    <Reveal key={c.id} kind="tilt" delay={(i % 5) * 60} style={narrow ? { width: 132 } : { flexGrow: 1, flexBasis: 110, maxWidth: 200 }}>
+      <Tilt depth={1.4} accessibilityLabel={`${c.name}, ${c.count} tours`} onPress={() => router.push({ pathname: '/tours', params: { category: c.id } })} style={{ borderRadius: 14 }}>
+        <View style={{ height: narrow ? 150 : 160, borderRadius: 14, overflow: 'hidden', backgroundColor: C.navy }}>
+          {c.image ? <Image source={{ uri: img(c.image) }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          <LinearGradient colors={['rgba(8,38,79,.1)', 'rgba(8,38,79,.85)']} style={StyleSheet.absoluteFill} />
+          <View style={s.themeIcon}><Ionicons name={THEME_ICON[c.id] || 'compass'} size={18} color={C.white} /></View>
+          <View style={{ position: 'absolute', left: 12, right: 12, bottom: 10 }}>
+            <T w="semi" numberOfLines={2} style={{ color: C.white, fontSize: 15, lineHeight: 19 }}>{c.name}</T>
+            <T style={{ color: '#dbe5f5', fontSize: 12, lineHeight: 16 }}>{c.count} {c.count === 1 ? 'tour' : 'tours'}</T>
+          </View>
+        </View>
+      </Tilt>
+    </Reveal>
+  ));
+  return narrow
+    ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 20, paddingVertical: 8 }}>{tiles}</ScrollView>
+    : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' }}>{tiles}</View>;
+}
+
 const s = StyleSheet.create({
+  qf: { flexBasis: 200, flexGrow: 1, flexShrink: 1 },
+  themeIcon: { position: 'absolute', top: 10, left: 10, width: 32, height: 32, borderRadius: 16, backgroundColor: '#f07c0c', alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', minHeight: 118, backgroundColor: C.white, borderRadius: 14, overflow: 'hidden', shadowColor: '#0d2a5c', shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   card: { backgroundColor: C.white, borderRadius: 14, overflow: 'hidden', flex: 1 },
   badge: { position: 'absolute', top: 12, left: 12, backgroundColor: C.white, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },

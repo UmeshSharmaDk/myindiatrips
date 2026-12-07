@@ -42,6 +42,9 @@ function load() {
     db.seededSlugs.push(t.slug);
     if (!db.tours.some((x) => x.slug === t.slug)) db.tours.push(t);
   }
+  // Settings added in later releases (e.g. policy texts) get their default from the seed.
+  const seed = JSON.parse(fs.readFileSync(SEED, 'utf8')).settings;
+  db.settings = { ...seed, ...db.settings, policies: { ...seed.policies, ...db.settings.policies } };
   for (const t of db.tours) {
     const [cover, ...gallery] = (PHOTOS[t.slug] || []).map((f) => WP + f);
     if (!t.image && cover) { t.image = cover; if (!t.gallery?.length) t.gallery = gallery; }
