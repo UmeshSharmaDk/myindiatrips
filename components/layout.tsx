@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Animated, Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Link, usePathname, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,14 +24,17 @@ export const POLICY_LINKS = [
   { key: 'refund', label: 'Cancellation & Refund Policy', href: '/cancellation-refund-policy' },
 ] as const;
 
+// Owner's logo (transparent PNG, 1.92:1). Sits on a white chip over dark backgrounds.
+export function BrandLogo({ height, chip }: { height: number; chip?: boolean }) {
+  const img = <Image source={require('@/assets/logo.png')} accessibilityLabel="My India Trips" style={{ height, width: height * 1.92 }} resizeMode="contain" />;
+  return chip ? <View style={{ backgroundColor: C.white, borderRadius: 12, padding: 8, alignSelf: 'flex-start' }}>{img}</View> : img;
+}
+
 export function Logo({ light }: { light?: boolean }) {
-  const { site } = useSite();
+  const narrow = useNarrow();
   return (
     <Link href="/" accessibilityLabel="My India Trips home">
-      <View>
-        <T w="black" style={{ fontSize: 22, lineHeight: 26, color: light ? C.white : C.navy }}>My India <T w="black" style={{ fontSize: 22, color: '#f07c0c' }}>Trips</T></T>
-        <T style={{ fontSize: 11, lineHeight: 14, fontStyle: 'italic', color: light ? '#c9d8f0' : C.navy }}>{site?.settings.tagline || 'Explore · Travel · Experience'}</T>
-      </View>
+      <BrandLogo height={light ? 64 : narrow ? 44 : 58} chip={light} />
     </Link>
   );
 }
@@ -89,7 +92,7 @@ function Footer() {
   return (
     <View style={{ backgroundColor: C.navyDark, paddingTop: 32 }}>
       <Container style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 28, justifyContent: 'space-between', paddingBottom: 24 }}>
-        <View style={{ gap: 8, minWidth: 220 }}><Logo light /><T style={{ color: '#c9d8f0', fontSize: 14 }}>{s?.address}</T></View>
+        <View style={{ gap: 8, minWidth: 220 }}><Logo light /><T style={{ color: '#c9d8f0', fontSize: 13, fontStyle: 'italic' }}>{s?.tagline || 'Explore · Travel · Experience'}</T><T style={{ color: '#c9d8f0', fontSize: 14 }}>{s?.address}</T></View>
         {site ? (
           <View style={{ gap: 8 }}>
             <T w="semi" style={{ color: C.white, fontSize: 14 }}>Holidays by theme</T>

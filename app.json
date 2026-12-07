@@ -9,12 +9,12 @@
     "scheme": "myindiatrips",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#0d3b7a" },
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#ffffff" },
     "ios": { "supportsTablet": true, "bundleIdentifier": "com.myindiatrips.app" },
     "android": {
       "package": "com.myindiatrips.app",
       "versionCode": 1,
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0d3b7a" },
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#ffffff" },
       "blockedPermissions": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "web": { "favicon": "./assets/favicon.png", "output": "single", "bundler": "metro" },
