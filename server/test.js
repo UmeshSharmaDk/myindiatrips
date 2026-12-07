@@ -47,6 +47,12 @@ server.listen(0, async () => {
     const www = await fetch(base + '/tours', { redirect: 'manual', headers: { 'cf-visitor': '{"scheme":"http"}' } });
     assert.equal(www.status, 301, 'http visitors go to https');
     assert.equal(www.headers.get('x-frame-options'), 'SAMEORIGIN');
+    process.env.SITE_HOST = 'myindiatrips.com';
+    const moved = await fetch(base + '/tours/manali-4n-5d?x=1', { redirect: 'manual' });
+    assert.equal(moved.status, 301, 'other names (new., www.) move to the main domain');
+    assert.equal(moved.headers.get('location'), 'https://myindiatrips.com/tours/manali-4n-5d?x=1');
+    assert.equal((await fetch(base + '/api/site')).status, 200, 'API still answers on old names for installed apps');
+    delete process.env.SITE_HOST;
 
     const tour = await call('GET', '/api/tours/kullu-manali-tour');
     assert.equal(tour.json.price, 13500);
