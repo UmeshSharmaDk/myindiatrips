@@ -14,7 +14,9 @@ export type Settings = {
   gallery: string[]; whyUs: string[];
   reviews: { name: string; city: string; text: string; rating: number }[];
   social: { instagram?: string; facebook?: string; youtube?: string };
+  policies: Policies;
 };
+export type Policies = { privacy: string; terms: string; refund: string };
 export type Category = { id: string; name: string };
 export type Site = { settings: Settings; categories: Category[]; tours: TourCard[] };
 export type Enquiry = {

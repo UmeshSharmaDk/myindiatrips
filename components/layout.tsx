@@ -18,6 +18,12 @@ const NAV: { label: string; href: Href }[] = [
   { label: 'Contact', href: '/contact' },
 ];
 
+export const POLICY_LINKS = [
+  { key: 'privacy', label: 'Privacy Policy', href: '/privacy-policy' },
+  { key: 'terms', label: 'Terms & Conditions', href: '/terms-and-conditions' },
+  { key: 'refund', label: 'Cancellation & Refund Policy', href: '/cancellation-refund-policy' },
+] as const;
+
 export function Logo({ light }: { light?: boolean }) {
   const { site } = useSite();
   return (
@@ -106,6 +112,9 @@ function Footer() {
         ) : null}
       </Container>
       <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,.12)', paddingVertical: 14 }}>
+        <Container style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 18, rowGap: 6, marginBottom: 8 }}>
+          {POLICY_LINKS.map((l) => <Link key={l.href} href={l.href}><T style={{ color: '#dbe5f5', fontSize: 13 }}>{l.label}</T></Link>)}
+        </Container>
         <T style={{ color: '#b9c8e2', fontSize: 13, textAlign: 'center' }}>© {new Date().getFullYear()} My India Trips. All rights reserved.</T>
       </View>
     </View>

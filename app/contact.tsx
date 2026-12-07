@@ -1,6 +1,7 @@
 import { Linking, View } from 'react-native';
+import { Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Page } from '@/components/layout';
+import { Page, POLICY_LINKS } from '@/components/layout';
 import { Button, Container, SectionTitle, T } from '@/components/ui';
 import { Reveal, Tilt } from '@/components/motion';
 import { useSite } from '@/lib/site';
@@ -34,6 +35,9 @@ export default function Contact() {
           ))}
         </View>
         <Reveal style={{ alignItems: 'center', marginTop: 30 }}><Button label="Send an enquiry" href="/enquire" /></Reveal>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 20, rowGap: 8, marginTop: 28 }}>
+          {POLICY_LINKS.map((l) => <Link key={l.href} href={l.href}><T w="medium" style={{ color: C.navy, fontSize: 14, textDecorationLine: 'underline' }}>{l.label}</T></Link>)}
+        </View>
       </Container>
     </Page>
   );

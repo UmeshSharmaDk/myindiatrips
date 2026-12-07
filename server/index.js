@@ -14,11 +14,21 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml' };
 const STATUSES = ['new', 'contacted', 'confirmed', 'closed'];
+// Policy pages: URL -> [settings.policies key, page title]. The text is edited in the admin.
+const POLICIES = { '/privacy-policy': ['privacy', 'Privacy Policy'], '/terms-and-conditions': ['terms', 'Terms & Conditions'],
+  '/cancellation-refund-policy': ['refund', 'Cancellation & Refund Policy'] };
+// Old WordPress addresses that search engines and old links still use.
+const OLD_PAGES = { '/terms-of-service': '/terms-and-conditions', '/cancellation': '/cancellation-refund-policy', '/refund-policy': '/cancellation-refund-policy',
+  '/return-policy': '/cancellation-refund-policy', '/about': '/contact', '/faq': '/contact', '/hotels': '/tours', '/chaardham-yatra': '/tours?category=pilgrimage',
+  '/top-search-layout-tour': '/tours', '/himachal-pradesh-manali': '/tours?category=himachal' };
+// Security headers on every response (what an .htaccess would add on Apache).
+const SECURITY = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 
 // ---------- helpers ----------
 function send(res, status, body, headers = {}) {
   const isBuf = Buffer.isBuffer(body) || typeof body === 'string';
-  res.writeHead(status, { 'X-Content-Type-Options': 'nosniff', ...(isBuf ? {} : { 'Content-Type': 'application/json' }), ...headers });
+  res.writeHead(status, { ...SECURITY, ...(isBuf ? {} : { 'Content-Type': 'application/json' }), ...headers });
   res.end(isBuf ? body : JSON.stringify(body));
 }
 const fail = (res, status, error) => send(res, status, { error });
@@ -147,6 +157,7 @@ async function api(req, res, url) {
     if (Array.isArray(b.reviews)) s.reviews = b.reviews.slice(0, 30).map((x) => ({ name: str(x?.name, 80), city: str(x?.city, 60), text: str(x?.text, 800), rating: Math.min(5, Math.max(1, Number(x?.rating) || 5)) })).filter((x) => x.name && x.text);
     if ('gallery' in b) s.gallery = strList(b.gallery, 24);
     if ('whyUs' in b) s.whyUs = strList(b.whyUs, 8);
+    if (b.policies && typeof b.policies === 'object') s.policies = Object.fromEntries(Object.values(POLICIES).map(([k]) => [k, str(b.policies[k], 40000)]));
     db.settings = s; store.save(); return send(res, 200, s);
   }
   if (m === 'PUT' && (r = p.match(/^\/api\/admin\/enquiries\/(MIT-[A-Z0-9]{6})$/))) {
@@ -218,8 +229,10 @@ function serveApp(res, pathname, base) {
   fs.readFile(path.join(WEB, 'index.html'), 'utf8', (err, html) => {
     if (err) return send(res, 503, 'The website is being built. Please try again in a minute.', { 'Content-Type': 'text/plain' });
     const t = pathname.match(/^\/tours\/([a-z0-9-]+)\/?$/) && store.db.tours.find((x) => x.slug === pathname.split('/')[2] && x.published);
-    const title = t ? `${t.title} | My India Trips` : 'My India Trips | Tour packages for Himachal, Kashmir, Ladakh & more';
-    const desc = t ? (t.summary || t.title) : 'Manali, Shimla, Kashmir, Ladakh and pilgrimage tours with pickup from Delhi and Chandigarh. Book on WhatsApp.';
+    const policy = POLICIES[pathname.replace(/\/$/, '')];
+    const title = t ? `${t.title} | My India Trips` : policy ? `${policy[1]} | My India Trips` : 'My India Trips | Tour packages for Himachal, Kashmir, Ladakh & more';
+    const desc = t ? (t.summary || t.title) : policy ? `${policy[1]} of My India Trips, Himachal tour packages with pickup from Delhi and Chandigarh.`
+      : 'Manali, Shimla, Kashmir, Ladakh and pilgrimage tours with pickup from Delhi and Chandigarh. Book on WhatsApp.';
     let img = t?.image || store.db.settings?.heroSlides?.[0]?.image || '';
     if (img.startsWith('/')) img = base + img;
     const meta = `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta property="og:title" content="${esc(title)}">`
@@ -228,12 +241,31 @@ function serveApp(res, pathname, base) {
   });
 }
 
+function sitemap(base) {
+  const day = new Date().toISOString().slice(0, 10);
+  const urls = ['/', '/tours', '/enquire', '/contact', '/track', ...Object.keys(POLICIES),
+    ...store.db.tours.filter((t) => t.published).map((t) => '/tours/' + t.slug)];
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + urls.map((u) => `<url><loc>${esc(base + u)}</loc><lastmod>${day}</lastmod></url>`).join('\n') + '\n</urlset>\n';
+}
+const robots = (base) => `User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /updates/\nDisallow: /download/\n\nSitemap: ${base}/sitemap.xml\n`;
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     const p = decodeURIComponent(url.pathname);
+    const host = String(req.headers.host || '');
+    // www -> bare domain, and http -> https. Cloudflare's cf-visitor carries the visitor's real scheme;
+    // x-forwarded-proto is not trusted here because the Hostinger proxy in between can rewrite it (redirect loop).
+    const httpVisitor = /"scheme":"http"/.test(String(req.headers['cf-visitor'] || ''));
+    if (host.startsWith('www.') || httpVisitor) return send(res, 301, '', { Location: `https://${host.replace(/^www\./, '')}${req.url}` });
     if (p.startsWith('/api/')) return await api(req, res, url);
-    const base = `https://${req.headers.host}`;
+    const base = `https://${host}`;
+    let r;
+    if ((r = p.match(/^\/st_tour\/([a-z0-9-]+)\/?$/))) return send(res, 301, '', { Location: store.db.tours.some((t) => t.slug === r[1]) ? '/tours/' + r[1] : '/tours' });
+    if (OLD_PAGES[p.replace(/(.)\/$/, '$1')]) return send(res, 301, '', { Location: OLD_PAGES[p.replace(/(.)\/$/, '$1')] });
+    if (p === '/sitemap.xml') return send(res, 200, sitemap(base), { 'Content-Type': MIME['.xml'], 'Cache-Control': 'public, max-age=3600' });
+    if (p === '/robots.txt') return send(res, 200, robots(base), { 'Content-Type': MIME['.txt'], 'Cache-Control': 'public, max-age=86400' });
     if (p === '/updates/manifest') { const r = await updates.handleManifest(req, url, /^(localhost|127\.)/.test(req.headers.host || '') ? `http://${req.headers.host}` : base); return send(res, r.status, r.body, r.headers); }
     if (p === '/updates/assets') { const r = await updates.handleAsset(url); return send(res, r.status, r.body, r.headers); }
     if (p.startsWith('/uploads/')) { const f = inside(store.UPLOADS, p.slice(8)); return f ? serveFile(res, f, 'public, max-age=31536000, immutable') : fail(res, 404, 'Not found'); }
