@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Page } from '@/components/layout';
 import { Button, Container, T } from '@/components/ui';
 import { Reveal } from '@/components/motion';
+import { QuickEnquiry, TourCarousel } from '@/components/tours';
 import { api, img, rupees, waLink } from '@/lib/api';
 import { useSite } from '@/lib/site';
 import { C } from '@/lib/theme';
@@ -34,6 +35,7 @@ export default function TourPage() {
   const photos = [tour.image, ...tour.gallery].filter(Boolean);
   const wa = site ? waLink(site.settings.whatsapp, `Hi My India Trips, I'm interested in "${tour.title}" (${tour.duration}). Please share details.`) : '';
   const wide = width >= 900;
+  const similar = (site?.tours || []).filter((t) => t.category === tour.category && t.slug !== tour.slug).slice(0, 4);
 
   // Phones: price and enquiry button stay on screen while reading the itinerary.
   const bar = wide ? null : (
@@ -109,12 +111,18 @@ export default function TourPage() {
                 <T w="bold" style={{ fontSize: 32, lineHeight: 40, color: C.orangeText }}>{rupees(tour.price)} <T style={{ fontSize: 14, color: C.muted }}>per person</T></T>
               </View>
             ) : <T w="bold" style={{ fontSize: 22, color: C.orangeText }}>Price on request</T>}
-            <Button label="Send enquiry" href={{ pathname: '/enquire', params: { tour: tour.title } }} />
             {wa ? <Button kind="outline" label="Ask on WhatsApp" onPress={() => Linking.openURL(wa)} /> : null}
+            <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 14 }}><QuickEnquiry tour={tour.title} title="Get the best price" /></View>
             {site ? <T style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>Or call {site.settings.phone}</T> : null}
           </Reveal>
           ) : null}
         </View>
+        {similar.length ? (
+          <Reveal style={{ marginTop: 12 }}>
+            <T w="bold" accessibilityRole="header" style={{ fontSize: 22, marginBottom: 12 }}>You may also like</T>
+            <TourCarousel tours={similar} catName={(id) => site?.categories.find((c) => c.id === id)?.name} />
+          </Reveal>
+        ) : null}
       </Container>
     </Page>
   );

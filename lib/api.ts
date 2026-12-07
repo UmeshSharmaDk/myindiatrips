@@ -20,3 +20,12 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
 
 export const rupees = (n: number) => '₹' + n.toLocaleString('en-IN');
 export const waLink = (number: string, text: string) => `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+
+/** Nights in a free-text duration like "5 nights 6 days" or "8 Day 7 Nights"; 0 if unknown. */
+export const nights = (d: string) => Number(d.match(/(\d+)\s*n/i)?.[1] || 0);
+
+/** Tours whose text contains every word of the search. */
+export const searchTours = <T extends { title: string; location: string; summary: string; category: string }>(tours: T[], q: string) => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return tours.filter((t) => words.every((w) => `${t.title} ${t.location} ${t.summary} ${t.category}`.toLowerCase().includes(w)));
+};
