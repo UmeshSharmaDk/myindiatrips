@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { AdminProvider, useAdmin } from '@/lib/admin';
 import { Button, Field, T } from '@/components/ui';
+import { BrandLogo } from '@/components/layout';
 import { C } from '@/lib/theme';
 
 const MENU = [
@@ -25,7 +26,7 @@ function Login() {
   return (
     <View style={{ flex: 1, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <View style={{ backgroundColor: C.white, borderRadius: 18, padding: 28, gap: 14, width: '100%', maxWidth: 380 }}>
-        <T w="black" style={{ fontSize: 22, color: C.navy }}>My India <T w="black" style={{ fontSize: 22, color: '#f07c0c' }}>Trips</T></T>
+        <BrandLogo height={60} />
         <T w="semi" accessibilityRole="header" style={{ fontSize: 17 }}>Admin sign in</T>
         <Field label="Password" value={pw} onChangeText={setPw} secureTextEntry autoComplete="current-password" onSubmitEditing={go} />
         {err ? <T style={{ color: '#b3261e' }}>{err}</T> : null}
@@ -59,8 +60,8 @@ function Gate() {
     return (
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: C.bg }}>
         <View style={s.side}>
-          <T w="black" style={{ color: C.white, fontSize: 19, lineHeight: 24 }}>My India <T w="black" style={{ color: '#f07c0c', fontSize: 19 }}>Trips</T></T>
-          <T w="medium" style={{ color: '#9fb6da', fontSize: 12, marginBottom: 22, letterSpacing: 1 }}>ADMIN PANEL</T>
+          <BrandLogo height={56} chip />
+          <T w="medium" style={{ color: '#9fb6da', fontSize: 12, marginTop: 8, marginBottom: 22, letterSpacing: 1 }}>ADMIN PANEL</T>
           {MENU.map((m) => {
             const active = isActive(path, m.href);
             return (
@@ -86,7 +87,10 @@ function Gate() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={[s.top, { paddingTop: insets.top + 10 }]}>
-        <T w="black" style={{ color: C.white, fontSize: 17, lineHeight: 22, flex: 1 }}>My India <T w="black" style={{ color: '#f07c0c', fontSize: 17 }}>Trips</T> <T w="medium" style={{ color: '#9fb6da', fontSize: 12 }}>ADMIN</T></T>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ backgroundColor: C.white, borderRadius: 8, padding: 4 }}><BrandLogo height={30} /></View>
+          <T w="medium" style={{ color: '#9fb6da', fontSize: 12 }}>ADMIN</T>
+        </View>
         <Link href="/" asChild><Pressable accessibilityRole="link" accessibilityLabel="View website" style={s.icon}><Ionicons name="globe-outline" size={22} color={C.white} /></Pressable></Link>
         <Pressable onPress={logout} accessibilityRole="button" accessibilityLabel="Sign out" style={s.icon}><Ionicons name="log-out-outline" size={22} color={C.white} /></Pressable>
       </View>
