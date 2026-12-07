@@ -11,6 +11,8 @@ const UPLOADS = path.join(DATA_DIR, 'uploads');
 const SEED = path.join(__dirname, '..', 'data', 'seed.json');
 // Tours added after launch. Each one is added to the live data once (by slug), so admin edits and deletes stick.
 const MORE = path.join(__dirname, '..', 'data', 'more-tours.json');
+// Missing details for existing tours, applied once per tour and only to fields that are still empty (prices under Rs1000 count as typos).
+const FIXES = path.join(__dirname, '..', 'data', 'tour-fixes.json');
 // The old WordPress site blocks image requests from other sites (hotlink rule in its .htaccess),
 // so its photos are served by this server from the same Hostinger account instead: see /wp-content/uploads/ in index.js.
 const WP_URL = 'https://myindiatrips.com/wp-content/uploads/';
@@ -41,6 +43,16 @@ function load() {
     if (db.seededSlugs.includes(t.slug)) continue;
     db.seededSlugs.push(t.slug);
     if (!db.tours.some((x) => x.slug === t.slug)) db.tours.push(t);
+  }
+  db.fixedSlugs ||= [];
+  for (const [slug, fix] of Object.entries(JSON.parse(fs.readFileSync(FIXES, 'utf8')))) {
+    const t = db.tours.find((x) => x.slug === slug);
+    if (!t || db.fixedSlugs.includes(slug)) continue;
+    db.fixedSlugs.push(slug);
+    for (const [k, v] of Object.entries(fix)) {
+      const cur = t[k];
+      if (!cur || (Array.isArray(cur) && !cur.length) || (k === 'price' && cur < 1000)) t[k] = v;
+    }
   }
   // Settings added in later releases (e.g. policy texts) get their default from the seed.
   const seed = JSON.parse(fs.readFileSync(SEED, 'utf8')).settings;

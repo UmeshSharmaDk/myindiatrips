@@ -1,0 +1,442 @@
+{
+ "manali-4n-5d": {
+  "highlights": [
+   "Hadimba Temple and Mall Road",
+   "Solang Valley",
+   "Kullu and the Beas river",
+   "Free breakfast and dinner"
+  ],
+  "excluded": [
+   "Lunch and snacks",
+   "Solang ropeway, paragliding and snow activities",
+   "Entry fees and local taxis where private vehicles are not allowed",
+   "Personal expenses and tips",
+   "Anything not listed under inclusions"
+  ],
+  "itinerary": [
+   {
+    "title": "Day 1: Depart from Delhi or Chandigarh",
+    "details": "Evening pickup from Delhi or Chandigarh (airport, railway station or bus stand) and overnight journey to Manali."
+   },
+   {
+    "title": "Day 2: Arrive Manali, local sightseeing",
+    "details": "Check in and freshen up. Visit Hadimba Temple, Manu Temple, Vashisht hot springs and the Tibetan monastery, then an evening on Mall Road. Dinner and night in Manali."
+   },
+   {
+    "title": "Day 3: Solang Valley",
+    "details": "After breakfast, day trip to Solang Valley for snow, the ropeway and paragliding (on your own cost). Back to the hotel for dinner."
+   },
+   {
+    "title": "Day 4: Kullu and depart",
+    "details": "Check out after breakfast. Stop in Kullu for the Beas riverside, shawl factories and optional rafting. Evening departure for Delhi or Chandigarh."
+   },
+   {
+    "title": "Day 5: Arrive home",
+    "details": "Morning arrival in Delhi or Chandigarh. Tour ends."
+   }
+  ]
+ },
+ "manali-5n-6d": {
+  "highlights": [
+   "Hadimba Temple and Old Manali",
+   "Solang Valley",
+   "Kullu and the Beas river",
+   "Relaxed pace with 3 hotel nights",
+   "Free breakfast and dinner"
+  ],
+  "excluded": [
+   "Lunch and snacks",
+   "Solang ropeway, paragliding and snow activities",
+   "Entry fees and local taxis where private vehicles are not allowed",
+   "Personal expenses and tips",
+   "Anything not listed under inclusions"
+  ],
+  "itinerary": [
+   {
+    "title": "Day 1: Depart from Delhi or Chandigarh",
+    "details": "Evening pickup from Delhi or Chandigarh (airport, railway station or bus stand) and overnight journey to Manali."
+   },
+   {
+    "title": "Day 2: Arrive Manali and rest",
+    "details": "Check in and take the day easy. Evening walk on Mall Road. Dinner and night in Manali."
+   },
+   {
+    "title": "Day 3: Manali local sightseeing",
+    "details": "Hadimba Temple, Manu Temple, Vashisht hot springs, Club House and Old Manali cafes."
+   },
+   {
+    "title": "Day 4: Solang Valley",
+    "details": "Day trip to Solang Valley for snow, the ropeway and paragliding (on your own cost)."
+   },
+   {
+    "title": "Day 5: Kullu and depart",
+    "details": "Check out after breakfast. Kullu riverside, shawl factories and optional rafting, then evening departure for home."
+   },
+   {
+    "title": "Day 6: Arrive home",
+    "details": "Morning arrival in Delhi or Chandigarh. Tour ends."
+   }
+  ]
+ },
+ "shimla-manali-5n-6d": {
+  "highlights": [
+   "Kufri and Shimla Mall Road",
+   "Kullu valley drive",
+   "Solang Valley",
+   "Atal Tunnel and Sissu",
+   "Private cab for the whole trip",
+   "Free breakfast and dinner"
+  ],
+  "excluded": [
+   "Lunch and snacks",
+   "Solang ropeway, paragliding and snow activities",
+   "Entry fees and local taxis where private vehicles are not allowed",
+   "Personal expenses and tips",
+   "Anything not listed under inclusions"
+  ],
+  "itinerary": [
+   {
+    "title": "Day 1: Delhi or Chandigarh to Shimla",
+    "details": "Pickup from Delhi or Chandigarh (airport, railway station or bus stand) in a private cab and drive to Shimla. Evening on Mall Road and the Ridge."
+   },
+   {
+    "title": "Day 2: Kufri and Shimla",
+    "details": "Morning at Kufri, then Jakhoo Temple, Christ Church, the Ridge and Lakkar Bazaar."
+   },
+   {
+    "title": "Day 3: Shimla to Manali via Kullu",
+    "details": "Drive to Manali along the Beas, with stops at Pandoh Dam and Kullu. Check in and dinner."
+   },
+   {
+    "title": "Day 4: Solang Valley",
+    "details": "Day at Solang Valley for snow, the ropeway and paragliding (on your own cost). Hadimba Temple on the way back."
+   },
+   {
+    "title": "Day 5: Atal Tunnel and Sissu",
+    "details": "Drive through Atal Tunnel to Sissu for the waterfall and snow views (subject to road and weather). Back to Manali."
+   },
+   {
+    "title": "Day 6: Drop at Delhi or Chandigarh",
+    "details": "Check out after breakfast and drive back to Delhi or Chandigarh."
+   }
+  ]
+ },
+ "do-dham-yatra": {
+  "summary": "Kedarnath and Badrinath in one week from Haridwar, with Ganga aarti, Mana village and a stop in Rishikesh. Runs May to October.",
+  "included": [
+   "7 nights hotel stay on twin sharing",
+   "Daily breakfast and dinner",
+   "Cab for transfers and sightseeing from Haridwar",
+   "Driver allowance, tolls, parking and fuel",
+   "Driver allowance in the hills",
+   "Help with yatra registration"
+  ],
+  "excluded": [
+   "Flights or train tickets",
+   "Lunch and snacks",
+   "Entry fees, camera charges and pony/palki/helicopter charges",
+   "Adventure activities",
+   "Personal expenses and tips",
+   "Anything not listed under inclusions"
+  ],
+  "itinerary": [
+   {
+    "title": "Day 1: Delhi to Haridwar",
+    "details": "Pickup in Delhi and drive to Haridwar. Evening Ganga aarti at Har Ki Pauri."
+   },
+   {
+    "title": "Day 2: Haridwar to Guptkashi",
+    "details": "Drive along the Ganga past Devprayag and Rudraprayag to Guptkashi. Visit Kashi Vishwanath Temple."
+   },
+   {
+    "title": "Day 3: Kedarnath",
+    "details": "Early drive to Sonprayag, shared jeep to Gaurikund and the 16 km trek (or pony/helicopter at own cost) to Kedarnath. Evening aarti and night near the temple."
+   },
+   {
+    "title": "Day 4: Kedarnath to Guptkashi",
+    "details": "Morning darshan, then trek down to Gaurikund and drive back to Guptkashi."
+   },
+   {
+    "title": "Day 5: Guptkashi to Badrinath",
+    "details": "Drive via Chopta or Rudraprayag and Joshimath to Badrinath. Evening darshan and Tapt Kund."
+   },
+   {
+    "title": "Day 6: Badrinath and Mana to Rudraprayag",
+    "details": "Morning darshan, then Mana village, Vyas Gufa and Bheem Pul. Drive down to Rudraprayag or Srinagar."
+   },
+   {
+    "title": "Day 7: Rudraprayag to Rishikesh",
+    "details": "Drive to Rishikesh. Ram Jhula, Laxman Jhula and the aarti at Triveni Ghat or Parmarth Niketan."
+   },
+   {
+    "title": "Day 8: Rishikesh to Delhi",
+    "details": "After breakfast drive back to Delhi."
+   }
+  ]
+ },
+ "hemkund-sahib-yatra-journey-to-himalayas": {
+  "summary": "The trek to Hemkund Sahib, one of the highest gurudwaras in the world, with a day in the Valley of Flowers. Runs June to September.",
+  "included": [
+   "6 nights hotel stay on twin sharing",
+   "Daily breakfast and dinner",
+   "Cab for transfers and sightseeing from Haridwar",
+   "Driver allowance, tolls, parking and fuel",
+   "Driver allowance in the hills",
+   "Help with yatra registration"
+  ],
+  "excluded": [
+   "Flights or train tickets",
+   "Lunch and snacks",
+   "Entry fees, camera charges and pony/palki/helicopter charges",
+   "Adventure activities",
+   "Personal expenses and tips",
+   "Anything not listed under inclusions"
+  ],
+  "itinerary": [
+   {
+    "title": "Day 1: Delhi to Haridwar",
+    "details": "Pickup in Delhi and drive to Haridwar. Ganga aarti at Har Ki Pauri."
+   },
+   {
+    "title": "Day 2: Haridwar to Joshimath",
+    "details": "Drive up the Alaknanda valley via Devprayag and Rudraprayag to Joshimath. Visit Narsingh Mandir."
+   },
+   {
+    "title": "Day 3: Joshimath to Ghangaria",
+    "details": "Drive to Govindghat and trek about 10 km to Ghangaria (pony at own cost)."
+   },
+   {
+    "title": "Day 4: Hemkund Sahib",
+    "details": "Climb 6 km to Hemkund Sahib and the glacial lake, with the Laxman temple beside it. Back to Ghangaria."
+   },
+   {
+    "title": "Day 5: Valley of Flowers, then Govindghat",
+    "details": "Morning in the Valley of Flowers (optional), then trek down to Govindghat and drive to Joshimath."
+   },
+   {
+    "title": "Day 6: Joshimath to Rishikesh",
+    "details": "Drive back to Rishikesh. Evening aarti at Triveni Ghat."
+   },
+   {
+    "title": "Day 7: Rishikesh to Delhi",
+    "details": "Drive back to Delhi."
+   }
+  ]
+ },
+ "yamunotri-gangotri-yatra": {
+  "summary": "The two western dhams, Yamunotri and Gangotri, from Haridwar through Barkot, Uttarkashi and the Harsil valley. Runs May to October.",
+  "included": [
+   "6 nights hotel stay on twin sharing",
+   "Daily breakfast and dinner",
+   "Cab for transfers and sightseeing from Haridwar",
+   "Driver allowance, tolls, parking and fuel",
+   "Driver allowance in the hills",
+   "Help with yatra registration"
+  ],
+  "excluded": [
+   "Flights or train tickets",
+   "Lunch and snacks",
+   "Entry fees, camera charges and pony/palki/helicopter charges",
+   "Adventure activities",
+   "Personal expenses and tips",
+   "Anything not listed under inclusions"
+  ],
+  "itinerary": [
+   {
+    "title": "Day 1: Haridwar to Barkot",
+    "details": "Pickup at Haridwar or Dehradun and drive via Mussoorie and Kempty Falls to Barkot."
+   },
+   {
+    "title": "Day 2: Yamunotri",
+    "details": "Drive to Janki Chatti and trek 6 km to Yamunotri (pony/palki at own cost). Holy dip at Surya Kund, darshan, and back to Barkot."
+   },
+   {
+    "title": "Day 3: Barkot to Uttarkashi",
+    "details": "Drive to Uttarkashi. Visit Kashi Vishwanath Temple."
+   },
+   {
+    "title": "Day 4: Gangotri",
+    "details": "Day trip through Harsil valley to Gangotri. Darshan and a dip in the Bhagirathi. Back to Uttarkashi."
+   },
+   {
+    "title": "Day 5: Uttarkashi to Rishikesh",
+    "details": "Drive down to Rishikesh. Laxman Jhula and evening aarti."
+   },
+   {
+    "title": "Day 6: Rishikesh and Haridwar",
+    "details": "Morning at leisure, then Haridwar for Mansa Devi and the evening aarti at Har Ki Pauri."
+   },
+   {
+    "title": "Day 7: Departure",
+    "details": "Drop at Haridwar station or drive to Delhi."
+   }
+  ]
+ },
+ "sapt-badri-yatra": {
+  "duration": "8 Nights / 9 Days",
+  "summary": "A pilgrimage to the seven Badri shrines of Lord Vishnu in Garhwal: Badrinath, Adi Badri, Vridha Badri, Yogdhyan Badri, Bhavishya Badri, Ardha Badri and Dhyan Badri.",
+  "highlights": [
+   "Badrinath Temple",
+   "Adi Badri temple group",
+   "Yogdhyan Badri at Pandukeshwar",
+   "Bhavishya Badri near Tapovan",
+   "Mana village"
+  ],
+  "included": [
+   "8 nights hotel stay on twin sharing",
+   "Daily breakfast and dinner",
+   "Cab for transfers and sightseeing from Haridwar",
+   "Driver allowance, tolls, parking and fuel",
+   "Driver allowance in the hills",
+   "Help with yatra registration"
+  ],
+  "excluded": [
+   "Flights or train tickets",
+   "Lunch and snacks",
+   "Entry fees, camera charges and pony/palki/helicopter charges",
+   "Adventure activities",
+   "Personal expenses and tips",
+   "Anything not listed under inclusions"
+  ],
+  "itinerary": [
+   {
+    "title": "Day 1: Haridwar to Rudraprayag",
+    "details": "Pickup at Haridwar and drive along the Ganga via Devprayag to Rudraprayag."
+   },
+   {
+    "title": "Day 2: Adi Badri",
+    "details": "Drive via Karnaprayag to Adi Badri, a group of 16 old stone temples. Night at Karnaprayag."
+   },
+   {
+    "title": "Day 3: To Joshimath",
+    "details": "Drive to Joshimath. Visit Narsingh Mandir and the Shankaracharya Math."
+   },
+   {
+    "title": "Day 4: Bhavishya Badri",
+    "details": "Drive to Saldhar and a short trek to Bhavishya Badri. Back to Joshimath."
+   },
+   {
+    "title": "Day 5: Vridha Badri and Yogdhyan Badri",
+    "details": "Vridha Badri at Animath, then Yogdhyan Badri at Pandukeshwar, and on to Badrinath."
+   },
+   {
+    "title": "Day 6: Badrinath and Mana",
+    "details": "Morning darshan and Tapt Kund, then Mana village, Vyas Gufa and Bheem Pul."
+   },
+   {
+    "title": "Day 7: Dhyan Badri and Ardha Badri",
+    "details": "Drive down to Urgam valley for Dhyan Badri. Ardha Badri on request (short trek). Night at Joshimath or Pipalkoti."
+   },
+   {
+    "title": "Day 8: To Rishikesh",
+    "details": "Drive back to Rishikesh. Evening aarti at Triveni Ghat."
+   },
+   {
+    "title": "Day 9: Departure",
+    "details": "Drop at Haridwar or drive to Delhi."
+   }
+  ]
+ },
+ "haridwar-rishikesh-pilgrimage-tour-2n-3d": {
+  "itinerary": [
+   {
+    "title": "Day 1: Arrive Haridwar",
+    "details": "Pickup at Haridwar station or from Delhi. Mansa Devi and Chandi Devi temples by ropeway, then the Ganga aarti at Har Ki Pauri."
+   },
+   {
+    "title": "Day 2: Haridwar temples and Rishikesh",
+    "details": "Daksh Mahadev Temple, Maya Devi Temple and Sapt Rishi Ashram, then drive to Rishikesh. Ram Jhula, Laxman Jhula and Gita Bhawan. Evening aarti at Triveni Ghat."
+   },
+   {
+    "title": "Day 3: Departure",
+    "details": "Morning at an ashram or the riverside, then drop at Haridwar station or drive to Delhi."
+   }
+  ]
+ },
+ "himachal-pradesh-honeymoon-tour-package-2": {
+  "highlights": [
+   "Shimla Mall Road and the Ridge",
+   "Kufri",
+   "Hadimba Temple",
+   "Solang Valley",
+   "Candle-light dinner and flower decoration"
+  ],
+  "itinerary": [
+   {
+    "title": "Day 1: Delhi or Chandigarh to Shimla",
+    "details": "Pickup from Delhi or Chandigarh and drive to Shimla. Evening on Mall Road and the Ridge."
+   },
+   {
+    "title": "Day 2: Kufri and Shimla",
+    "details": "Kufri in the morning, then Jakhoo Temple, Christ Church and Scandal Point."
+   },
+   {
+    "title": "Day 3: Shimla to Manali",
+    "details": "Drive to Manali along the Beas via Kullu. Room with flower decoration and a candle-light dinner."
+   },
+   {
+    "title": "Day 4: Solang Valley",
+    "details": "Day at Solang Valley for snow and the ropeway. Atal Tunnel and Sissu on request (subject to road and weather)."
+   },
+   {
+    "title": "Day 5: Manali sightseeing",
+    "details": "Hadimba Temple, Vashisht hot springs, Club House and an evening in Old Manali."
+   },
+   {
+    "title": "Day 6: Return",
+    "details": "Check out and drive back to Delhi or Chandigarh."
+   }
+  ]
+ },
+ "uddupi-karnataka-4n-5d": {
+  "highlights": [
+   "Sri Krishna Matha",
+   "Malpe Beach and St Mary's Island",
+   "Kapu lighthouse",
+   "Kollur Mookambika Temple",
+   "Murudeshwar Shiva statue"
+  ],
+  "included": [
+   "4 nights hotel stay on twin sharing",
+   "Daily breakfast and dinner",
+   "Cab for transfers and sightseeing from Mangalore or Udupi",
+   "Driver allowance, tolls, parking and fuel"
+  ],
+  "excluded": [
+   "Flights or train tickets",
+   "Lunch and snacks",
+   "Entry fees, camera charges and pony/palki/helicopter charges",
+   "Adventure activities",
+   "Personal expenses and tips",
+   "Anything not listed under inclusions"
+  ],
+  "itinerary": [
+   {
+    "title": "Day 1: Arrive Udupi",
+    "details": "Pickup at Mangalore airport or Udupi station. Sri Krishna Matha, Anantheshwara and Chandramouleshwara temples, and Udupi food."
+   },
+   {
+    "title": "Day 2: Malpe and St Mary's Island",
+    "details": "Boat to St Mary's Island to see its basalt rock columns, then sunset at Malpe Beach."
+   },
+   {
+    "title": "Day 3: Kapu and Manipal",
+    "details": "Kapu Beach and lighthouse, the End Point at Manipal and the heritage village at Hasta Shilpa."
+   },
+   {
+    "title": "Day 4: Kollur and Murudeshwar",
+    "details": "Day circuit to Kollur Mookambika Temple and Murudeshwar with its tall Shiva statue by the sea. Back to Udupi."
+   },
+   {
+    "title": "Day 5: Departure",
+    "details": "Morning at Pithrody or Delta Beach, then drop at Mangalore airport or Udupi station."
+   }
+  ]
+ },
+ "alleppey-honeymoon-tour-3n-4d": {
+  "price": 0
+ },
+ "houseboat-honeymoon-tour-3n-4d": {
+  "price": 0
+ }
+}

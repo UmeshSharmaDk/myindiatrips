@@ -54,6 +54,10 @@ server.listen(0, async () => {
     assert.equal(added.status, 200, 'tours from more-tours.json are added');
     assert.ok(added.json.itinerary.length >= 5);
     assert.ok(site.json.categories.some((c) => c.id === 'north-east'));
+    const fixed = await call('GET', '/api/tours/manali-4n-5d');
+    assert.equal(fixed.json.itinerary.length, 5, 'missing itineraries are filled');
+    assert.equal(fixed.json.price, 4600, 'existing values are kept');
+    assert.equal((await call('GET', '/api/tours/alleppey-honeymoon-tour-3n-4d')).json.price, 0, 'typo price cleared');
 
     assert.equal((await call('POST', '/api/enquiries', { name: 'A', phone: 'x' })).status, 400);
     const enq = await call('POST', '/api/enquiries', { name: 'Asha', phone: '+91 98765 43210', tour: 'Manali Tour' });

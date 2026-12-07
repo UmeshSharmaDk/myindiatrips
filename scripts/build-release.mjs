@@ -17,6 +17,7 @@ fs.cpSync('server', `${out}/server`, { recursive: true, filter: (f) => !f.endsWi
 fs.mkdirSync(`${out}/data`, { recursive: true });
 fs.copyFileSync('data/seed.json', `${out}/data/seed.json`);
 fs.copyFileSync('data/more-tours.json', `${out}/data/more-tours.json`);
+fs.copyFileSync('data/tour-fixes.json', `${out}/data/tour-fixes.json`);
 fs.cpSync('dist', `${out}/dist`, { recursive: true });
 
 const upd = `${out}/updates/${app.runtimeVersion}`;
