@@ -9,6 +9,8 @@ const DATA_DIR = process.env.DATA_DIR || path.join(os.homedir(), 'myindiatrips-d
 const FILE = path.join(DATA_DIR, 'db.json');
 const UPLOADS = path.join(DATA_DIR, 'uploads');
 const SEED = path.join(__dirname, '..', 'data', 'seed.json');
+// Tours added after launch. Each one is added to the live data once (by slug), so admin edits and deletes stick.
+const MORE = path.join(__dirname, '..', 'data', 'more-tours.json');
 // The old WordPress site blocks image requests from other sites (hotlink rule in its .htaccess),
 // so its photos are served by this server from the same Hostinger account instead: see /wp-content/uploads/ in index.js.
 const WP_URL = 'https://myindiatrips.com/wp-content/uploads/';
@@ -31,6 +33,15 @@ function load() {
     db = { ...JSON.parse(fs.readFileSync(SEED, 'utf8')), enquiries: [] };
   }
   db.enquiries ||= [];
+  // Sites set up before seededSlugs existed already hold everything from seed.json.
+  db.seededSlugs ||= db.tours.map((t) => t.slug);
+  const more = JSON.parse(fs.readFileSync(MORE, 'utf8'));
+  for (const c of more.categories) if (!db.categories.some((x) => x.id === c.id)) db.categories.push(c);
+  for (const t of more.tours) {
+    if (db.seededSlugs.includes(t.slug)) continue;
+    db.seededSlugs.push(t.slug);
+    if (!db.tours.some((x) => x.slug === t.slug)) db.tours.push(t);
+  }
   // Settings added in later releases (e.g. policy texts) get their default from the seed.
   const seed = JSON.parse(fs.readFileSync(SEED, 'utf8')).settings;
   db.settings = { ...seed, ...db.settings, policies: { ...seed.policies, ...db.settings.policies } };

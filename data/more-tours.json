@@ -1,0 +1,1785 @@
+{
+ "categories": [
+  {
+   "id": "north-east",
+   "name": "North East"
+  },
+  {
+   "id": "andaman",
+   "name": "Andaman"
+  },
+  {
+   "id": "heritage",
+   "name": "Heritage"
+  }
+ ],
+ "tours": [
+  {
+   "slug": "darjeeling-gangtok-4n-5d",
+   "title": "Darjeeling & Gangtok Tour",
+   "category": "north-east",
+   "duration": "4 Nights / 5 Days",
+   "location": "West Bengal & Sikkim",
+   "price": 15400,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/08/darjeeling-sikkim-biking.jpg",
+   "gallery": [
+    "/wp-content/uploads/2022/02/northeast.jpg",
+    "/wp-content/uploads/2022/02/kolkata2.jpg"
+   ],
+   "summary": "Tea gardens, a sunrise over Kanchenjunga and the hill capital of Sikkim, in one easy loop from Bagdogra or New Jalpaiguri.",
+   "description": "Tea gardens, a sunrise over Kanchenjunga and the hill capital of Sikkim, in one easy loop from Bagdogra or New Jalpaiguri.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Tiger Hill sunrise",
+    "Batasia Loop and Ghoom Monastery",
+    "Tsomgo Lake and Baba Mandir",
+    "MG Marg evening walk"
+   ],
+   "included": [
+    "4 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Bagdogra / NJP",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive and drive to Darjeeling",
+     "details": "We meet you at Bagdogra airport or NJP station and drive up through tea estates to Darjeeling (about 3 hours). Evening free on the Mall."
+    },
+    {
+     "title": "Day 2: Darjeeling sightseeing",
+     "details": "Early drive to Tiger Hill for sunrise on Kanchenjunga, then Ghoom Monastery and Batasia Loop. After breakfast see the Himalayan Mountaineering Institute, the zoo and a tea garden."
+    },
+    {
+     "title": "Day 3: Darjeeling to Gangtok",
+     "details": "Drive along the Teesta river to Gangtok (about 4 hours). Evening on MG Marg."
+    },
+    {
+     "title": "Day 4: Tsomgo Lake excursion",
+     "details": "Day trip to the glacial Tsomgo Lake and Baba Harbhajan Singh Mandir. Nathula Pass can be added on permit (extra cost, closed on some days)."
+    },
+    {
+     "title": "Day 5: Departure",
+     "details": "After breakfast drive back to Bagdogra or NJP for your onward journey."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "kaziranga-meghalaya-6n-7d",
+   "title": "Kaziranga with Meghalaya Tour",
+   "category": "north-east",
+   "duration": "6 Nights / 7 Days",
+   "location": "Assam & Meghalaya",
+   "price": 24800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/06/Kaziranga-National-Park-Assam4.webp",
+   "gallery": [
+    "/wp-content/uploads/2025/09/Kaziranga_Jeep_Safari_In_Burapahar_Range_-_Ghorakati_1621855997066.jpg",
+    "/wp-content/uploads/2022/02/northeast.jpg",
+    "/wp-content/uploads/2025/08/heart-Shaped-Lake.jpg"
+   ],
+   "summary": "One-horned rhinos in Kaziranga, then the waterfalls, living root bridges and clean villages of Meghalaya.",
+   "description": "One-horned rhinos in Kaziranga, then the waterfalls, living root bridges and clean villages of Meghalaya.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Jeep safari in Kaziranga",
+    "Umiam Lake",
+    "Cherrapunji waterfalls and caves",
+    "Mawlynnong village and root bridge",
+    "Dawki river"
+   ],
+   "included": [
+    "6 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Guwahati",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes",
+    "One jungle safari (shared jeep) per park day"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Extra safaris and elephant rides",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Guwahati to Kaziranga",
+     "details": "Pickup at Guwahati airport or station and drive to Kaziranga (about 5 hours). Evening at leisure near the park."
+    },
+    {
+     "title": "Day 2: Kaziranga safari",
+     "details": "Morning jeep safari in the central range to spot rhinos, wild buffalo and elephants. Afternoon tea estate visit."
+    },
+    {
+     "title": "Day 3: Kaziranga to Shillong",
+     "details": "Drive to Shillong, stopping at Umiam Lake on the way. Evening at Police Bazaar."
+    },
+    {
+     "title": "Day 4: Cherrapunji day trip",
+     "details": "Nohkalikai Falls, Seven Sisters Falls, Mawsmai Cave and the Eco Park, back to Shillong for the night."
+    },
+    {
+     "title": "Day 5: Mawlynnong and Dawki",
+     "details": "Visit Mawlynnong village and the living root bridge at Riwai, then the clear Umngot river at Dawki. Return to Shillong."
+    },
+    {
+     "title": "Day 6: Shillong to Guwahati",
+     "details": "Morning in Shillong (Ward's Lake, Shillong Peak), then drive to Guwahati and visit Kamakhya Temple."
+    },
+    {
+     "title": "Day 7: Departure",
+     "details": "Drop at Guwahati airport or railway station."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "shillong-cherrapunji-4n-5d",
+   "title": "Shillong & Cherrapunji Tour",
+   "category": "north-east",
+   "duration": "4 Nights / 5 Days",
+   "location": "Meghalaya",
+   "price": 17800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/08/heart-Shaped-Lake.jpg",
+   "gallery": [
+    "/wp-content/uploads/2022/02/northeast.jpg"
+   ],
+   "summary": "A short Meghalaya break: rain-fed waterfalls, caves and the famous clear-water river at Dawki.",
+   "description": "A short Meghalaya break: rain-fed waterfalls, caves and the famous clear-water river at Dawki.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Umiam Lake",
+    "Nohkalikai Falls",
+    "Mawsmai Cave",
+    "Dawki boat ride",
+    "Mawlynnong village"
+   ],
+   "included": [
+    "4 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Guwahati",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Guwahati to Shillong",
+     "details": "Pickup at Guwahati and drive to Shillong via Umiam Lake (about 3 hours)."
+    },
+    {
+     "title": "Day 2: Cherrapunji",
+     "details": "Full day at Cherrapunji: Nohkalikai Falls, Seven Sisters Falls, Mawsmai Cave and Arwah Cave."
+    },
+    {
+     "title": "Day 3: Dawki and Mawlynnong",
+     "details": "Boat ride on the Umngot river at Dawki, the root bridge at Riwai and Mawlynnong village."
+    },
+    {
+     "title": "Day 4: Shillong sightseeing",
+     "details": "Shillong Peak, Elephant Falls, Don Bosco Museum and Ward's Lake."
+    },
+    {
+     "title": "Day 5: Departure",
+     "details": "Drive back to Guwahati with a stop at Kamakhya Temple if time allows."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "port-blair-havelock-4n-5d",
+   "title": "Port Blair & Havelock Beaches",
+   "category": "andaman",
+   "duration": "4 Nights / 5 Days",
+   "location": "Andaman Islands",
+   "price": 19800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/09/coral-reefs-of-andaman.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/08/parasailing-at-north-bay-andaman-island-2.jpg",
+    "/wp-content/uploads/2025/09/my-india-trips-scuba-dive-2.jpg",
+    "/wp-content/uploads/2025/09/Snorkelling-1.webp"
+   ],
+   "summary": "The short Andaman holiday: history in Port Blair and two days on the white sand of Havelock.",
+   "description": "The short Andaman holiday: history in Port Blair and two days on the white sand of Havelock.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Cellular Jail light and sound show",
+    "Radhanagar Beach",
+    "Kalapathar Beach",
+    "Optional scuba and snorkelling"
+   ],
+   "included": [
+    "4 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Port Blair",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes",
+    "Ferry tickets between islands",
+    "Airport and jetty transfers"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Port Blair",
+     "details": "Airport pickup and hotel check-in. Visit Cellular Jail, Corbyn's Cove beach and the evening light and sound show."
+    },
+    {
+     "title": "Day 2: Ferry to Havelock",
+     "details": "Morning ferry to Havelock (Swaraj Dweep). Afternoon at Radhanagar Beach for sunset."
+    },
+    {
+     "title": "Day 3: Havelock at leisure",
+     "details": "Kalapathar Beach in the morning. Rest of the day free for scuba diving or snorkelling at Elephant Beach (extra cost)."
+    },
+    {
+     "title": "Day 4: Back to Port Blair",
+     "details": "Ferry back to Port Blair. Evening shopping at Aberdeen Bazaar."
+    },
+    {
+     "title": "Day 5: Departure",
+     "details": "Drop at Port Blair airport."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "andaman-islands-6n-7d",
+   "title": "Best of Andaman Islands",
+   "category": "andaman",
+   "duration": "6 Nights / 7 Days",
+   "location": "Andaman Islands",
+   "price": 27800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/09/andaman-scuba-diving.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/09/coral-reefs-of-andaman.jpg",
+    "/wp-content/uploads/2025/08/070125112309-parasailinginandaman.jpg",
+    "/wp-content/uploads/2025/09/my-india-trips-beautiful-coral-scuba-diver.webp"
+   ],
+   "summary": "Port Blair, Havelock and Neil Island at an easy pace, with time for water sports and long beach evenings.",
+   "description": "Port Blair, Havelock and Neil Island at an easy pace, with time for water sports and long beach evenings.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Cellular Jail",
+    "Ross and North Bay islands",
+    "Radhanagar Beach",
+    "Neil Island natural bridge",
+    "Optional parasailing and scuba"
+   ],
+   "included": [
+    "6 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Port Blair",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes",
+    "Ferry tickets between islands",
+    "Airport and jetty transfers"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Port Blair",
+     "details": "Airport pickup. Cellular Jail visit and the light and sound show."
+    },
+    {
+     "title": "Day 2: Ross and North Bay",
+     "details": "Boat trip to Ross Island (Netaji Subhash Chandra Bose Dweep) and North Bay for glass-bottom boat and water sports."
+    },
+    {
+     "title": "Day 3: To Havelock",
+     "details": "Ferry to Havelock. Sunset at Radhanagar Beach."
+    },
+    {
+     "title": "Day 4: Havelock",
+     "details": "Elephant Beach for snorkelling, then Kalapathar Beach."
+    },
+    {
+     "title": "Day 5: To Neil Island",
+     "details": "Ferry to Neil (Shaheed Dweep). Laxmanpur Beach and the natural rock bridge, Bharatpur Beach."
+    },
+    {
+     "title": "Day 6: Back to Port Blair",
+     "details": "Ferry to Port Blair. Free evening for shopping."
+    },
+    {
+     "title": "Day 7: Departure",
+     "details": "Drop at Port Blair airport."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "coorg-ooty-6n-7d",
+   "title": "Coorg & Ooty Tour",
+   "category": "south",
+   "duration": "6 Nights / 7 Days",
+   "location": "Karnataka & Tamil Nadu",
+   "price": 21800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2022/02/karnataka.webp",
+   "gallery": [
+    "/wp-content/uploads/2025/07/Banasura-Sagar-Dam-1024x457-1.jpg",
+    "/wp-content/uploads/2022/02/tamilnadu.jpg"
+   ],
+   "summary": "Coffee country and the Nilgiris from Bangalore: a green, cool hill holiday for families and couples.",
+   "description": "Coffee country and the Nilgiris from Bangalore: a green, cool hill holiday for families and couples.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Bylakuppe Golden Temple",
+    "Abbey Falls and Raja's Seat",
+    "Dubare elephant camp",
+    "Ooty lake and Doddabetta",
+    "Nilgiri toy train (on availability)"
+   ],
+   "included": [
+    "6 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Bangalore",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Bangalore",
+     "details": "Pickup and a short city tour: Lalbagh, Cubbon Park and the Vidhana Soudha."
+    },
+    {
+     "title": "Day 2: Bangalore to Coorg",
+     "details": "Drive to Madikeri (about 6 hours) with a stop at the Tibetan Golden Temple in Bylakuppe."
+    },
+    {
+     "title": "Day 3: Coorg sightseeing",
+     "details": "Abbey Falls, Raja's Seat, Omkareshwara Temple and a coffee plantation walk. Dubare elephant camp in the morning if open."
+    },
+    {
+     "title": "Day 4: Coorg to Ooty",
+     "details": "Drive to Ooty through Mysore and the Bandipur forest road."
+    },
+    {
+     "title": "Day 5: Ooty sightseeing",
+     "details": "Botanical Garden, Ooty Lake boating, Rose Garden and Doddabetta peak."
+    },
+    {
+     "title": "Day 6: Coonoor day trip",
+     "details": "Toy train ride to Coonoor (on availability), Sim's Park, Dolphin's Nose and tea estates."
+    },
+    {
+     "title": "Day 7: Departure",
+     "details": "Drive back to Bangalore for your train or flight."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "ooty-kodaikanal-munnar-7n-8d",
+   "title": "South India Hill Stations: Ooty, Kodaikanal & Munnar",
+   "category": "south",
+   "duration": "7 Nights / 8 Days",
+   "location": "Tamil Nadu & Kerala",
+   "price": 24800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/07/Beautiful-Munnar-Places-To-Visit-in-Kerala.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/08/Pothamedu-Viewpoint-1.jpg",
+    "/wp-content/uploads/2022/02/tamilnadu.jpg",
+    "/wp-content/uploads/2025/07/Thekkady.jpg"
+   ],
+   "summary": "Three of the south's best hill stations in one trip, from Coimbatore to Kochi through tea and spice country.",
+   "description": "Three of the south's best hill stations in one trip, from Coimbatore to Kochi through tea and spice country.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Ooty and Coonoor",
+    "Kodaikanal lake and Coaker's Walk",
+    "Munnar tea gardens",
+    "Eravikulam National Park",
+    "Kochi drop"
+   ],
+   "included": [
+    "7 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Coimbatore",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Coimbatore to Ooty",
+     "details": "Pickup at Coimbatore and drive up the ghat road to Ooty."
+    },
+    {
+     "title": "Day 2: Ooty",
+     "details": "Botanical Garden, Ooty Lake, Doddabetta and the tea factory."
+    },
+    {
+     "title": "Day 3: Ooty to Kodaikanal",
+     "details": "Long scenic drive to Kodaikanal via Palani."
+    },
+    {
+     "title": "Day 4: Kodaikanal",
+     "details": "Kodai Lake, Coaker's Walk, Pillar Rocks, Guna Caves and Bryant Park."
+    },
+    {
+     "title": "Day 5: Kodaikanal to Munnar",
+     "details": "Drive to Munnar through Theni and Bodimettu tea slopes."
+    },
+    {
+     "title": "Day 6: Munnar",
+     "details": "Eravikulam National Park, Mattupetty Dam, Echo Point and the Tea Museum."
+    },
+    {
+     "title": "Day 7: Munnar at leisure",
+     "details": "Pothamedu viewpoint, spice garden walk and free time."
+    },
+    {
+     "title": "Day 8: Departure",
+     "details": "Drive to Kochi airport or station."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "madurai-rameswaram-kanyakumari-4n-5d",
+   "title": "Madurai, Rameswaram & Kanyakumari Tour",
+   "category": "pilgrimage",
+   "duration": "4 Nights / 5 Days",
+   "location": "Tamil Nadu",
+   "price": 14800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/06/minakshi-amman-temple.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/06/meenakshi-amman-temple2.png",
+    "/wp-content/uploads/2022/02/tamilnadu-1.jpg"
+   ],
+   "summary": "The great temples of the far south and sunrise at the tip of India.",
+   "description": "The great temples of the far south and sunrise at the tip of India.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Meenakshi Amman Temple",
+    "Ramanathaswamy Temple corridors",
+    "Dhanushkodi",
+    "Vivekananda Rock Memorial",
+    "Kanyakumari sunrise"
+   ],
+   "included": [
+    "4 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Madurai",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Madurai",
+     "details": "Pickup and visit to Meenakshi Amman Temple and Thirumalai Nayak Palace. Evening temple ceremony."
+    },
+    {
+     "title": "Day 2: Madurai to Rameswaram",
+     "details": "Drive over the Pamban bridge to Rameswaram. Darshan at Ramanathaswamy Temple."
+    },
+    {
+     "title": "Day 3: Dhanushkodi, then Kanyakumari",
+     "details": "Morning at Dhanushkodi and the Kalam memorial, then drive to Kanyakumari."
+    },
+    {
+     "title": "Day 4: Kanyakumari",
+     "details": "Sunrise at the sea, ferry to Vivekananda Rock Memorial and the Thiruvalluvar statue, Kumari Amman Temple."
+    },
+    {
+     "title": "Day 5: Departure",
+     "details": "Drop at Trivandrum or Madurai airport/station."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "hampi-badami-3n-4d",
+   "title": "Hampi & Badami Heritage Tour",
+   "category": "heritage",
+   "duration": "3 Nights / 4 Days",
+   "location": "Karnataka",
+   "price": 13800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/06/Hampi-Pride-of-the-Vijayanagara-Empire-Image-02.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/06/sanapur-lake-hampi-holidays-closed-on-timings-goa-tourism.jpg.jpg"
+   ],
+   "summary": "Boulder hills, ruined royal city of Vijayanagara and the rock-cut caves of Badami.",
+   "description": "Boulder hills, ruined royal city of Vijayanagara and the rock-cut caves of Badami.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Virupaksha Temple",
+    "Vittala Temple stone chariot",
+    "Sanapur Lake",
+    "Badami caves",
+    "Aihole and Pattadakal"
+   ],
+   "included": [
+    "3 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Hosapete",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Hampi",
+     "details": "Pickup at Hosapete. Evening at Hemakuta Hill for sunset."
+    },
+    {
+     "title": "Day 2: Hampi",
+     "details": "Virupaksha Temple, Vittala Temple, Lotus Mahal, Elephant Stables and the Queen's Bath. Coracle ride on the Tungabhadra."
+    },
+    {
+     "title": "Day 3: Badami, Aihole, Pattadakal",
+     "details": "Day trip to the Badami cave temples and the temple groups of Aihole and Pattadakal."
+    },
+    {
+     "title": "Day 4: Departure",
+     "details": "Drop at Hosapete station or Hubli airport."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "odisha-puri-konark-4n-5d",
+   "title": "Odisha Heritage: Bhubaneswar, Puri & Konark",
+   "category": "heritage",
+   "duration": "4 Nights / 5 Days",
+   "location": "Odisha",
+   "price": 13800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/06/Odisha-Tourism.webp",
+   "gallery": [
+    "/wp-content/uploads/2022/02/odisha.jpg",
+    "/wp-content/uploads/2022/02/odisha4.jpg"
+   ],
+   "summary": "Temple city, Jagannath Puri and the Sun Temple of Konark, with a beach evening on the Bay of Bengal.",
+   "description": "Temple city, Jagannath Puri and the Sun Temple of Konark, with a beach evening on the Bay of Bengal.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Lingaraj Temple",
+    "Udayagiri caves",
+    "Jagannath Temple, Puri",
+    "Konark Sun Temple",
+    "Chilika Lake dolphins"
+   ],
+   "included": [
+    "4 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Bhubaneswar",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Bhubaneswar",
+     "details": "Pickup. Lingaraj Temple, Mukteshwar Temple and the Udayagiri and Khandagiri caves."
+    },
+    {
+     "title": "Day 2: Bhubaneswar to Puri via Konark",
+     "details": "Sun Temple at Konark and Chandrabhaga beach, then Puri for the night."
+    },
+    {
+     "title": "Day 3: Puri",
+     "details": "Jagannath Temple darshan and an evening on Puri beach."
+    },
+    {
+     "title": "Day 4: Chilika Lake",
+     "details": "Day trip to Satapada for a boat ride to see Irrawaddy dolphins."
+    },
+    {
+     "title": "Day 5: Departure",
+     "details": "Drop at Bhubaneswar airport or station."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "khajuraho-orchha-gwalior-5n-6d",
+   "title": "Khajuraho, Orchha & Gwalior Tour",
+   "category": "heritage",
+   "duration": "5 Nights / 6 Days",
+   "location": "Madhya Pradesh",
+   "price": 18800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/06/khajuraho.jpg",
+   "gallery": [
+    "/wp-content/uploads/2022/02/madhyapradesh.jpg"
+   ],
+   "summary": "Central India's finest stone carving and fort palaces, starting and ending in Delhi by train.",
+   "description": "Central India's finest stone carving and fort palaces, starting and ending in Delhi by train.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Khajuraho temples",
+    "Orchha palaces and cenotaphs",
+    "Gwalior Fort",
+    "Jai Vilas Palace",
+    "Light and sound shows"
+   ],
+   "included": [
+    "5 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Gwalior",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Delhi to Gwalior",
+     "details": "Morning train from Delhi to Gwalior. Visit Gwalior Fort, Saas Bahu temples and the evening show."
+    },
+    {
+     "title": "Day 2: Gwalior",
+     "details": "Jai Vilas Palace museum and Tansen's tomb. Drive to Orchha."
+    },
+    {
+     "title": "Day 3: Orchha",
+     "details": "Raja Mahal, Jahangir Mahal, Ram Raja Temple and the riverside cenotaphs."
+    },
+    {
+     "title": "Day 4: Orchha to Khajuraho",
+     "details": "Drive to Khajuraho. Evening light and sound show at the Western Group."
+    },
+    {
+     "title": "Day 5: Khajuraho",
+     "details": "Western and Eastern temple groups, then free time."
+    },
+    {
+     "title": "Day 6: Departure",
+     "details": "Drop at Khajuraho airport or Jhansi station for your train to Delhi."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "golden-triangle-amritsar-7n-8d",
+   "title": "Golden Triangle with Amritsar",
+   "category": "rajasthan",
+   "duration": "7 Nights / 8 Days",
+   "location": "Delhi, Agra, Jaipur & Punjab",
+   "price": 23800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/07/amritser.webp",
+   "gallery": [
+    "/wp-content/uploads/2025/07/601640bo_taj-mahal_625x300_21_May_25.webp",
+    "/wp-content/uploads/2025/06/Amber-Fort-and-Palace-Jaipur-India.jpg",
+    "/wp-content/uploads/2025/02/jallianwala-bagh-amritsar-punjab-1-attr-hero.jpg"
+   ],
+   "summary": "Delhi, the Taj Mahal and the Pink City, finished with the Golden Temple and the Wagah border ceremony.",
+   "description": "Delhi, the Taj Mahal and the Pink City, finished with the Golden Temple and the Wagah border ceremony.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Red Fort and Qutub Minar",
+    "Taj Mahal at sunrise",
+    "Amber Fort",
+    "Golden Temple",
+    "Wagah border ceremony"
+   ],
+   "included": [
+    "7 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Delhi",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Delhi",
+     "details": "Pickup at Delhi airport or station and hotel check-in."
+    },
+    {
+     "title": "Day 2: Delhi sightseeing",
+     "details": "Red Fort, Jama Masjid, Raj Ghat, India Gate, Humayun's Tomb and Qutub Minar."
+    },
+    {
+     "title": "Day 3: Delhi to Agra",
+     "details": "Drive to Agra. Agra Fort and Mehtab Bagh at sunset."
+    },
+    {
+     "title": "Day 4: Taj Mahal, then Jaipur",
+     "details": "Sunrise at the Taj Mahal (closed Fridays). Fatehpur Sikri on the way to Jaipur."
+    },
+    {
+     "title": "Day 5: Jaipur",
+     "details": "Amber Fort, City Palace, Jantar Mantar and Hawa Mahal."
+    },
+    {
+     "title": "Day 6: Jaipur to Delhi, train to Amritsar",
+     "details": "Drive back to Delhi for the evening train or flight to Amritsar."
+    },
+    {
+     "title": "Day 7: Amritsar",
+     "details": "Golden Temple, Jallianwala Bagh and the Wagah border ceremony in the evening."
+    },
+    {
+     "title": "Day 8: Departure",
+     "details": "Drop at Amritsar airport or station."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "golden-triangle-varanasi-6n-7d",
+   "title": "Golden Triangle with Varanasi",
+   "category": "rajasthan",
+   "duration": "6 Nights / 7 Days",
+   "location": "Delhi, Agra, Jaipur & Varanasi",
+   "price": 22800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/06/varansi.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/07/601640bo_taj-mahal_625x300_21_May_25.webp",
+    "/wp-content/uploads/2025/06/Jaipur-Amber-Fort.jpg"
+   ],
+   "summary": "The classic Delhi-Agra-Jaipur circuit plus the ghats and evening aarti of Varanasi.",
+   "description": "The classic Delhi-Agra-Jaipur circuit plus the ghats and evening aarti of Varanasi.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Taj Mahal",
+    "Amber Fort",
+    "Ganga aarti at Dashashwamedh Ghat",
+    "Sunrise boat ride",
+    "Sarnath"
+   ],
+   "included": [
+    "6 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Delhi",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Delhi",
+     "details": "Pickup and an afternoon tour of Old and New Delhi."
+    },
+    {
+     "title": "Day 2: Delhi to Agra",
+     "details": "Drive to Agra. Taj Mahal and Agra Fort."
+    },
+    {
+     "title": "Day 3: Agra to Jaipur",
+     "details": "Fatehpur Sikri on the way. Evening at leisure in Jaipur."
+    },
+    {
+     "title": "Day 4: Jaipur",
+     "details": "Amber Fort, City Palace, Hawa Mahal and Jantar Mantar."
+    },
+    {
+     "title": "Day 5: Fly or train to Varanasi",
+     "details": "Transfer to Varanasi. Evening Ganga aarti at Dashashwamedh Ghat."
+    },
+    {
+     "title": "Day 6: Varanasi",
+     "details": "Sunrise boat ride on the Ganges, Kashi Vishwanath Temple and an afternoon at Sarnath."
+    },
+    {
+     "title": "Day 7: Departure",
+     "details": "Drop at Varanasi airport or station."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "varanasi-sarnath-2n-3d",
+   "title": "Varanasi & Sarnath Tour",
+   "category": "pilgrimage",
+   "duration": "2 Nights / 3 Days",
+   "location": "Uttar Pradesh",
+   "price": 8800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/06/varansi.jpg",
+   "gallery": [
+    "/wp-content/uploads/2022/10/shiva-405978_1920.jpg"
+   ],
+   "summary": "A short spiritual trip to Kashi: the ghats, the evening aarti and the place where the Buddha first taught.",
+   "description": "A short spiritual trip to Kashi: the ghats, the evening aarti and the place where the Buddha first taught.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Kashi Vishwanath Temple",
+    "Ganga aarti",
+    "Sunrise boat ride",
+    "Sarnath stupa and museum"
+   ],
+   "included": [
+    "2 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Varanasi",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Varanasi",
+     "details": "Pickup. Evening Ganga aarti at Dashashwamedh Ghat."
+    },
+    {
+     "title": "Day 2: Varanasi and Sarnath",
+     "details": "Sunrise boat ride past the ghats, Kashi Vishwanath darshan, then Sarnath in the afternoon."
+    },
+    {
+     "title": "Day 3: Departure",
+     "details": "Breakfast and drop at Varanasi airport or station."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "agra-taj-mahal-1n-2d",
+   "title": "Agra Taj Mahal Tour from Delhi",
+   "category": "weekend",
+   "duration": "1 Night / 2 Days",
+   "location": "Uttar Pradesh",
+   "price": 5800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/07/601640bo_taj-mahal_625x300_21_May_25.webp",
+   "gallery": [
+    "/wp-content/uploads/2025/07/Red_Fort_in_Delhi_03-2016_img3.jpg"
+   ],
+   "summary": "A quick trip to the Taj Mahal by road from Delhi, with sunset and sunrise views.",
+   "description": "A quick trip to the Taj Mahal by road from Delhi, with sunset and sunrise views.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Taj Mahal",
+    "Agra Fort",
+    "Mehtab Bagh sunset",
+    "Fatehpur Sikri"
+   ],
+   "included": [
+    "1 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Delhi",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Delhi to Agra",
+     "details": "Morning pickup in Delhi, drive on the Yamuna Expressway. Agra Fort, Itimad-ud-Daulah and sunset at Mehtab Bagh."
+    },
+    {
+     "title": "Day 2: Taj Mahal and back to Delhi",
+     "details": "Sunrise at the Taj Mahal (closed Fridays), breakfast, Fatehpur Sikri on request, then drive back to Delhi."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "jodhpur-jaisalmer-4n-5d",
+   "title": "Jodhpur & Jaisalmer Desert Tour",
+   "category": "rajasthan",
+   "duration": "4 Nights / 5 Days",
+   "location": "Rajasthan",
+   "price": 16800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/06/khuri.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/07/Mehrangarh_Fort_sanhita.jpg",
+    "/wp-content/uploads/2025/06/98541-Khuri-Sand-Dunes.webp",
+    "/wp-content/uploads/2025/07/jaisalmer-fort-1024x656-1.webp"
+   ],
+   "summary": "The Blue City and the Golden City, with a night in a desert camp among the dunes.",
+   "description": "The Blue City and the Golden City, with a night in a desert camp among the dunes.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Mehrangarh Fort",
+    "Jaswant Thada",
+    "Jaisalmer Fort",
+    "Patwon ki Haveli",
+    "Camel ride and desert camp"
+   ],
+   "included": [
+    "4 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Jodhpur",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Jodhpur",
+     "details": "Pickup. Mehrangarh Fort, Jaswant Thada and the clock tower market."
+    },
+    {
+     "title": "Day 2: Jodhpur to Jaisalmer",
+     "details": "Drive to Jaisalmer (about 5 hours). Sunset at Gadisar Lake."
+    },
+    {
+     "title": "Day 3: Jaisalmer",
+     "details": "Jaisalmer Fort, Patwon ki Haveli and Salim Singh ki Haveli."
+    },
+    {
+     "title": "Day 4: Desert camp",
+     "details": "Afternoon drive to the dunes, camel ride, folk music and dinner. Overnight in a Swiss tent camp."
+    },
+    {
+     "title": "Day 5: Departure",
+     "details": "Drop at Jaisalmer station or airport, or back to Jodhpur."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "gujarat-heritage-6n-7d",
+   "title": "Gujarat Heritage & Temples Tour",
+   "category": "heritage",
+   "duration": "6 Nights / 7 Days",
+   "location": "Gujarat",
+   "price": 21800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/06/modhera-sun-temple1.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/06/Modhera-sun-temple.webp",
+    "/wp-content/uploads/2022/02/gujrat.jpg"
+   ],
+   "summary": "Step wells, sun temples and two of India's holiest shrines, starting in Ahmedabad.",
+   "description": "Step wells, sun temples and two of India's holiest shrines, starting in Ahmedabad.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Sabarmati Ashram",
+    "Modhera Sun Temple",
+    "Rani ki Vav, Patan",
+    "Dwarkadhish Temple",
+    "Somnath Temple aarti"
+   ],
+   "included": [
+    "6 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Ahmedabad",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Ahmedabad",
+     "details": "Pickup. Sabarmati Ashram, Adalaj step well and the old city."
+    },
+    {
+     "title": "Day 2: Modhera and Patan",
+     "details": "Day trip to the Modhera Sun Temple and Rani ki Vav step well at Patan."
+    },
+    {
+     "title": "Day 3: Ahmedabad to Dwarka",
+     "details": "Long drive to Dwarka. Evening aarti at Dwarkadhish Temple."
+    },
+    {
+     "title": "Day 4: Dwarka",
+     "details": "Bet Dwarka, Nageshwar Jyotirlinga and Rukmini Temple."
+    },
+    {
+     "title": "Day 5: Dwarka to Somnath",
+     "details": "Drive along the coast via Porbandar (Kirti Mandir). Evening aarti and light show at Somnath."
+    },
+    {
+     "title": "Day 6: Somnath to Ahmedabad",
+     "details": "Morning darshan, then drive back to Ahmedabad."
+    },
+    {
+     "title": "Day 7: Departure",
+     "details": "Drop at Ahmedabad airport or station."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "mumbai-ajanta-ellora-4n-5d",
+   "title": "Mumbai with Ajanta & Ellora Caves",
+   "category": "heritage",
+   "duration": "4 Nights / 5 Days",
+   "location": "Maharashtra",
+   "price": 16800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2022/02/maharashtra.jpg",
+   "gallery": [
+    "/wp-content/uploads/2022/02/maharashtra1.jpg",
+    "/wp-content/uploads/2022/02/maharashtra2.jpg"
+   ],
+   "summary": "The sights of Mumbai followed by the painted caves of Ajanta and the carved temples of Ellora.",
+   "description": "The sights of Mumbai followed by the painted caves of Ajanta and the carved temples of Ellora.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Gateway of India",
+    "Marine Drive",
+    "Ajanta cave paintings",
+    "Kailasa Temple, Ellora",
+    "Bibi ka Maqbara"
+   ],
+   "included": [
+    "4 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Mumbai",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Mumbai",
+     "details": "Pickup. Gateway of India, Colaba and an evening at Marine Drive."
+    },
+    {
+     "title": "Day 2: Mumbai sightseeing",
+     "details": "Elephanta Caves by boat (closed Mondays), CST station and Crawford Market. Evening flight or train to Aurangabad (Chhatrapati Sambhajinagar)."
+    },
+    {
+     "title": "Day 3: Ellora",
+     "details": "Ellora caves including the Kailasa Temple, Grishneshwar Jyotirlinga and Daulatabad Fort."
+    },
+    {
+     "title": "Day 4: Ajanta",
+     "details": "Day trip to the Ajanta caves (closed Mondays). Bibi ka Maqbara on return."
+    },
+    {
+     "title": "Day 5: Departure",
+     "details": "Drop at Aurangabad airport or station."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "mahabaleshwar-panchgani-2n-3d",
+   "title": "Mahabaleshwar & Panchgani Weekend",
+   "category": "weekend",
+   "duration": "2 Nights / 3 Days",
+   "location": "Maharashtra",
+   "price": 8800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2022/02/maharashtra-1.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/08/Harischandragad-Fort-Trek-Near-Mumbai-and-Pune-1.png"
+   ],
+   "summary": "Strawberry farms, valley viewpoints and cool air in the Sahyadris, a short drive from Pune or Mumbai.",
+   "description": "Strawberry farms, valley viewpoints and cool air in the Sahyadris, a short drive from Pune or Mumbai.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Arthur's Seat",
+    "Venna Lake",
+    "Mapro Garden",
+    "Table Land, Panchgani",
+    "Pratapgad Fort"
+   ],
+   "included": [
+    "2 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Pune / Mumbai",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Pune or Mumbai to Mahabaleshwar",
+     "details": "Pickup and drive up the ghats. Evening boating at Venna Lake."
+    },
+    {
+     "title": "Day 2: Mahabaleshwar and Pratapgad",
+     "details": "Arthur's Seat, Elephant's Head point and Pratapgad Fort."
+    },
+    {
+     "title": "Day 3: Panchgani and return",
+     "details": "Table Land and Sydney point in Panchgani, Mapro Garden, then drive back."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "dharamshala-bir-palampur-4n-5d",
+   "title": "Dharamshala, Bir & Palampur Tour",
+   "category": "himachal",
+   "duration": "4 Nights / 5 Days",
+   "location": "Himachal Pradesh",
+   "price": 12800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/07/himalayas-dharamshala-mcleod-ganj-dhauladhar-range.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/07/Palampur-cover-img.jpg",
+    "/wp-content/uploads/2025/07/bir-1024x768-1.jpg",
+    "/wp-content/uploads/2025/07/Tea-Gardens-of-Palampur2.jpg"
+   ],
+   "summary": "Tibetan culture in McLeodganj, tea gardens of Palampur and the paragliding capital Bir, with pickup from Delhi or Chandigarh.",
+   "description": "Tibetan culture in McLeodganj, tea gardens of Palampur and the paragliding capital Bir, with pickup from Delhi or Chandigarh.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Dalai Lama temple",
+    "Bhagsu waterfall",
+    "HPCA cricket stadium",
+    "Palampur tea gardens",
+    "Bir Billing paragliding (optional)"
+   ],
+   "included": [
+    "4 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Delhi / Chandigarh",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Delhi / Chandigarh to Dharamshala",
+     "details": "Pickup from Delhi or Chandigarh (airport, railway station or bus stand) and drive to Dharamshala."
+    },
+    {
+     "title": "Day 2: McLeodganj",
+     "details": "Dalai Lama temple, Bhagsunag temple and waterfall, St John's church and the cricket stadium."
+    },
+    {
+     "title": "Day 3: Palampur and Bir",
+     "details": "Palampur tea estate and Baijnath Temple, then Bir for the evening. Monasteries and cafes."
+    },
+    {
+     "title": "Day 4: Bir Billing",
+     "details": "Optional tandem paragliding from Billing (extra cost). Afternoon back to Dharamshala."
+    },
+    {
+     "title": "Day 5: Return",
+     "details": "Drive back to Delhi or Chandigarh."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "mcleodganj-triund-2n-3d",
+   "title": "McLeodganj & Triund Trek Weekend",
+   "category": "weekend",
+   "duration": "2 Nights / 3 Days",
+   "location": "Himachal Pradesh",
+   "price": 6800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/07/triund.jpg",
+   "gallery": [
+    "/wp-content/uploads/2025/02/triund-3539491_1920-1.jpg",
+    "/wp-content/uploads/2025/07/himalayas-dharamshala-mcleod-ganj-dhauladhar-range.jpg"
+   ],
+   "summary": "An easy first Himalayan trek: a night in tents on the Triund ridge facing the Dhauladhar range.",
+   "description": "An easy first Himalayan trek: a night in tents on the Triund ridge facing the Dhauladhar range.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Overnight camp at Triund",
+    "Dhauladhar sunset",
+    "Bhagsu waterfall",
+    "McLeodganj cafes"
+   ],
+   "included": [
+    "2 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Delhi / Chandigarh",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes",
+    "Trek guide, tents and meals on trek days",
+    "Forest and trek permits"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Delhi / Chandigarh to McLeodganj",
+     "details": "Overnight Volvo or cab from Delhi or Chandigarh. Morning arrival in McLeodganj and hotel rest."
+    },
+    {
+     "title": "Day 2: Triund trek",
+     "details": "Trek 9 km from Dharamkot to Triund (about 4 hours). Sunset, dinner and night in tents."
+    },
+    {
+     "title": "Day 3: Return",
+     "details": "Sunrise on the ridge, trek down, lunch in McLeodganj and evening departure to Delhi or Chandigarh."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "amritsar-weekend-2n-3d",
+   "title": "Amritsar Golden Temple Weekend",
+   "category": "weekend",
+   "duration": "2 Nights / 3 Days",
+   "location": "Punjab",
+   "price": 6800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/07/amritser.webp",
+   "gallery": [
+    "/wp-content/uploads/2025/02/jallianwala-bagh-amritsar-punjab-1-attr-hero.jpg",
+    "/wp-content/uploads/2025/02/Statue_of_Maharaja_Ranjit_Singh_Amritsar_01.jpg"
+   ],
+   "summary": "Golden Temple at night and dawn, the Wagah border ceremony and Amritsari food, from Delhi or Chandigarh.",
+   "description": "Golden Temple at night and dawn, the Wagah border ceremony and Amritsari food, from Delhi or Chandigarh.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Golden Temple",
+    "Jallianwala Bagh",
+    "Wagah border ceremony",
+    "Partition Museum",
+    "Food walk"
+   ],
+   "included": [
+    "2 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Delhi / Chandigarh",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Delhi / Chandigarh to Amritsar",
+     "details": "Pickup and drive to Amritsar. Evening at the Golden Temple."
+    },
+    {
+     "title": "Day 2: Amritsar",
+     "details": "Early Golden Temple visit, Jallianwala Bagh and Partition Museum. Afternoon drive to Wagah for the border ceremony."
+    },
+    {
+     "title": "Day 3: Return",
+     "details": "Breakfast, Gobindgarh Fort, then drive back to Delhi or Chandigarh."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "leh-nubra-pangong-6n-7d",
+   "title": "Leh Ladakh with Nubra & Pangong",
+   "category": "kashmir-ladakh",
+   "duration": "6 Nights / 7 Days",
+   "location": "Ladakh",
+   "price": 25800,
+   "regularPrice": 0,
+   "image": "https://raw.githubusercontent.com/UmeshSharmaDk/myindiatrips-media/reels/images/leh-ladakh/pangong-lake.jpg",
+   "gallery": [
+    "https://raw.githubusercontent.com/UmeshSharmaDk/myindiatrips-media/reels/images/leh-ladakh/thiksey-monastery.jpg",
+    "https://raw.githubusercontent.com/UmeshSharmaDk/myindiatrips-media/reels/images/leh-ladakh/khardung-la-prayer-flags.jpg",
+    "https://raw.githubusercontent.com/UmeshSharmaDk/myindiatrips-media/reels/images/leh-ladakh/shanti-stupa.jpg"
+   ],
+   "summary": "Fly into Leh and see the best of Ladakh: monasteries, Khardung La, the Nubra sand dunes and Pangong Lake.",
+   "description": "Fly into Leh and see the best of Ladakh: monasteries, Khardung La, the Nubra sand dunes and Pangong Lake.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Shanti Stupa and Leh Palace",
+    "Khardung La",
+    "Nubra Valley and Hunder dunes",
+    "Pangong Lake",
+    "Thiksey and Hemis monasteries"
+   ],
+   "included": [
+    "6 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Leh",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Arrive Leh",
+     "details": "Airport pickup. Full rest for acclimatisation. Short evening walk to Leh market."
+    },
+    {
+     "title": "Day 2: Leh sightseeing",
+     "details": "Shanti Stupa, Leh Palace, Hall of Fame, Magnetic Hill and the Indus-Zanskar confluence."
+    },
+    {
+     "title": "Day 3: Leh to Nubra",
+     "details": "Drive over Khardung La to Nubra Valley. Diskit Monastery and camel ride at Hunder."
+    },
+    {
+     "title": "Day 4: Nubra to Pangong",
+     "details": "Drive via Shyok to Pangong Lake. Night in a lakeside camp."
+    },
+    {
+     "title": "Day 5: Pangong to Leh",
+     "details": "Sunrise at the lake, drive back over Chang La to Leh."
+    },
+    {
+     "title": "Day 6: Monasteries",
+     "details": "Thiksey, Hemis and Shey Palace."
+    },
+    {
+     "title": "Day 7: Departure",
+     "details": "Drop at Leh airport."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "chopta-chandrashila-trek-4n-5d",
+   "title": "Chopta Tungnath Chandrashila Trek",
+   "category": "uttarakhand",
+   "duration": "4 Nights / 5 Days",
+   "location": "Uttarakhand",
+   "price": 9800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/07/Rudraprayag-1024x576-1.webp",
+   "gallery": [
+    "/wp-content/uploads/2023/12/uttarakhand-2733500_1920.jpg",
+    "/wp-content/uploads/2022/02/uttarakhand.jpg"
+   ],
+   "summary": "A short Himalayan trek to the highest Shiva temple in the world and a summit with a 360 degree view of snow peaks.",
+   "description": "A short Himalayan trek to the highest Shiva temple in the world and a summit with a 360 degree view of snow peaks.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Deoria Tal lake",
+    "Tungnath Temple",
+    "Chandrashila summit",
+    "Rudraprayag confluence"
+   ],
+   "included": [
+    "4 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Delhi / Haridwar",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes",
+    "Trek guide, tents and meals on trek days",
+    "Forest and trek permits"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Delhi / Haridwar to Sari",
+     "details": "Early pickup from Delhi or Haridwar. Drive along the Alaknanda via Rudraprayag to Sari village."
+    },
+    {
+     "title": "Day 2: Deoria Tal",
+     "details": "Short trek to Deoria Tal lake with Chaukhamba reflections. Drive to Chopta camp."
+    },
+    {
+     "title": "Day 3: Tungnath and Chandrashila",
+     "details": "Trek to Tungnath Temple and on to Chandrashila summit for sunrise views. Back to Chopta."
+    },
+    {
+     "title": "Day 4: Chopta to Rishikesh",
+     "details": "Drive down to Rishikesh. Evening aarti at Triveni Ghat."
+    },
+    {
+     "title": "Day 5: Return",
+     "details": "Drive back to Delhi or drop at Haridwar."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "valley-of-flowers-trek-6n-7d",
+   "title": "Valley of Flowers Trek",
+   "category": "uttarakhand",
+   "duration": "6 Nights / 7 Days",
+   "location": "Uttarakhand",
+   "price": 15800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/08/Valley-of-Flowers-Trek-in-Uttarakhand-for-Family-Groups.webp",
+   "gallery": [
+    "/wp-content/uploads/2025/08/uttrakhand-valley-of-flowers-trek.webp",
+    "/wp-content/uploads/2025/06/valley-of-flowers-e1525166604645.jpg"
+   ],
+   "summary": "A UNESCO valley carpeted with wild flowers in the monsoon, with an optional climb to Hemkund Sahib. Runs June to September.",
+   "description": "A UNESCO valley carpeted with wild flowers in the monsoon, with an optional climb to Hemkund Sahib. Runs June to September.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Valley of Flowers National Park",
+    "Hemkund Sahib",
+    "Ghangaria",
+    "Badrinath and Mana village"
+   ],
+   "included": [
+    "6 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Haridwar",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes",
+    "Trek guide, tents and meals on trek days",
+    "Forest and trek permits"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Haridwar to Joshimath",
+     "details": "Pickup at Haridwar or Rishikesh and drive up the Alaknanda valley to Joshimath."
+    },
+    {
+     "title": "Day 2: To Ghangaria",
+     "details": "Drive to Govindghat and trek 10 km to Ghangaria."
+    },
+    {
+     "title": "Day 3: Valley of Flowers",
+     "details": "Full day inside the valley among the flowers and streams. Back to Ghangaria."
+    },
+    {
+     "title": "Day 4: Hemkund Sahib",
+     "details": "Steep trek to Hemkund Sahib lake and gurudwara, back to Ghangaria."
+    },
+    {
+     "title": "Day 5: Down to Joshimath",
+     "details": "Trek down to Govindghat. Optional visit to Badrinath and Mana village."
+    },
+    {
+     "title": "Day 6: Joshimath to Rishikesh",
+     "details": "Drive back to Rishikesh."
+    },
+    {
+     "title": "Day 7: Departure",
+     "details": "Drop at Haridwar or Rishikesh."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "rishikesh-rafting-camping-2n-3d",
+   "title": "Rishikesh Rafting & Camping Weekend",
+   "category": "weekend",
+   "duration": "2 Nights / 3 Days",
+   "location": "Uttarakhand",
+   "price": 5800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2022/10/river-rafting-7499928_1920.jpg",
+   "gallery": [
+    "/wp-content/uploads/2019/01/Shivpuri-to-Ram-Jhula-16-km-White-Water-Rafting.webp",
+    "/wp-content/uploads/2022/10/rishikesh-4785189_1920.jpg"
+   ],
+   "summary": "White water on the Ganges, a beach camp under the stars and the evening aarti, from Delhi.",
+   "description": "White water on the Ganges, a beach camp under the stars and the evening aarti, from Delhi.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "16 km rafting Shivpuri to Rishikesh",
+    "Riverside camp",
+    "Bonfire",
+    "Triveni Ghat aarti",
+    "Laxman Jhula"
+   ],
+   "included": [
+    "2 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Delhi",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes",
+    "Rafting with certified guide and safety gear",
+    "Riverside camp stay with all meals"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Delhi to Rishikesh",
+     "details": "Pickup in Delhi and drive to the riverside camp near Shivpuri. Volleyball, bonfire and dinner."
+    },
+    {
+     "title": "Day 2: Rafting",
+     "details": "Rafting from Shivpuri to Rishikesh (about 16 km). Afternoon at Laxman Jhula and the evening aarti at Triveni Ghat."
+    },
+    {
+     "title": "Day 3: Return",
+     "details": "Breakfast and drive back to Delhi."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "auli-skiing-5n-6d",
+   "title": "Auli Skiing Holiday",
+   "category": "uttarakhand",
+   "duration": "5 Nights / 6 Days",
+   "location": "Uttarakhand",
+   "price": 22800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2019/01/auli-skiing-1.webp",
+   "gallery": [
+    "/wp-content/uploads/2019/01/skiinghimalayaauli.jpg",
+    "/wp-content/uploads/2019/01/auli1-1.jpg"
+   ],
+   "summary": "Learn to ski on the slopes of Auli with views of Nanda Devi. Runs January to March.",
+   "description": "Learn to ski on the slopes of Auli with views of Nanda Devi. Runs January to March.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Basic skiing course",
+    "Auli ropeway",
+    "Nanda Devi views",
+    "Joshimath"
+   ],
+   "included": [
+    "5 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Haridwar",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Adventure activities not mentioned",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Haridwar to Joshimath",
+     "details": "Pickup at Haridwar and drive to Joshimath."
+    },
+    {
+     "title": "Day 2: Auli, skiing day 1",
+     "details": "Move up to Auli. Ski kit, safety talk and first lessons on the beginner slope."
+    },
+    {
+     "title": "Day 3: Skiing day 2",
+     "details": "Practice turns and stopping with the instructor."
+    },
+    {
+     "title": "Day 4: Skiing day 3",
+     "details": "Longer runs on the main slope. Evening at leisure."
+    },
+    {
+     "title": "Day 5: Auli to Rishikesh",
+     "details": "Ropeway ride down to Joshimath and drive to Rishikesh."
+    },
+    {
+     "title": "Day 6: Departure",
+     "details": "Drop at Haridwar or Rishikesh."
+    }
+   ],
+   "published": true,
+   "featured": false
+  },
+  {
+   "slug": "jim-corbett-weekend-2n-3d",
+   "title": "Jim Corbett Safari Weekend",
+   "category": "weekend",
+   "duration": "2 Nights / 3 Days",
+   "location": "Uttarakhand",
+   "price": 9800,
+   "regularPrice": 0,
+   "image": "/wp-content/uploads/2025/07/corbett-national-park.jpg",
+   "gallery": [
+    "/wp-content/uploads/2023/12/jimcorbett-6191848_1920.jpg",
+    "/wp-content/uploads/2025/06/corbett-bangal-toger.jpg"
+   ],
+   "summary": "Tiger country close to Delhi: two jungle safaris and a resort stay by the Kosi river.",
+   "description": "Tiger country close to Delhi: two jungle safaris and a resort stay by the Kosi river.\n\nPrices are per person on twin sharing and can change in peak season (Christmas, New Year, long weekends). Call or WhatsApp us for a quote for your dates and group size.",
+   "highlights": [
+    "Jeep safari in Corbett",
+    "Garjia Devi Temple",
+    "Corbett Falls",
+    "Kosi river resort"
+   ],
+   "included": [
+    "2 nights hotel stay on twin sharing (3-star or similar)",
+    "Daily breakfast and dinner",
+    "Private cab for transfers and sightseeing from Delhi",
+    "Driver allowance, tolls, parking and fuel",
+    "All applicable taxes",
+    "One jungle safari (shared jeep) per park day"
+   ],
+   "excluded": [
+    "Flights or train tickets to the starting point",
+    "Lunch and snacks",
+    "Monument entry fees and camera charges",
+    "Extra safaris and elephant rides",
+    "Personal expenses and tips",
+    "Anything not listed under inclusions"
+   ],
+   "itinerary": [
+    {
+     "title": "Day 1: Delhi to Corbett",
+     "details": "Pickup in Delhi and drive to Ramnagar (about 6 hours). Garjia Devi Temple in the evening."
+    },
+    {
+     "title": "Day 2: Safari day",
+     "details": "Morning jeep safari in the Bijrani or Jhirna zone. Afternoon Corbett Falls and the museum."
+    },
+    {
+     "title": "Day 3: Return",
+     "details": "Breakfast and drive back to Delhi."
+    }
+   ],
+   "published": true,
+   "featured": false
+  }
+ ]
+}
