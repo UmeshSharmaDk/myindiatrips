@@ -51,7 +51,7 @@ export default function SiteSettings() {
       <Card title="Hero photos (they change every 5 seconds)">
         {s.heroSlides.map((h, i) => (
           <Row key={i}>
-            <Image source={{ uri: img(h.image) }} style={{ width: 120, height: 70, borderRadius: 6, backgroundColor: C.soft }} />
+            <Image source={{ uri: img(h.image) }} resizeMethod="resize" style={{ width: 120, height: 70, borderRadius: 6, backgroundColor: C.soft }} />
             <View style={{ flexBasis: 220, flexGrow: 2 }}><Field label="Photo link" value={h.image} autoCapitalize="none" onChangeText={(v) => set('heroSlides', s.heroSlides.map((x, j) => (j === i ? { ...x, image: v } : x)))} /></View>
             <View style={{ flexBasis: 180, flexGrow: 1 }}><Field label="Caption" value={h.caption} onChangeText={(v) => set('heroSlides', s.heroSlides.map((x, j) => (j === i ? { ...x, caption: v } : x)))} /></View>
             <Remove onPress={() => set('heroSlides', s.heroSlides.filter((_, j) => j !== i))} />
@@ -62,7 +62,7 @@ export default function SiteSettings() {
       <Card title="Popular destinations">
         {s.destinations.map((d, i) => (
           <Row key={i}>
-            <Image source={{ uri: img(d.image) }} style={{ width: 90, height: 64, borderRadius: 6, backgroundColor: C.soft }} />
+            <Image source={{ uri: img(d.image) }} resizeMethod="resize" style={{ width: 90, height: 64, borderRadius: 6, backgroundColor: C.soft }} />
             <View style={{ flexBasis: 140, flexGrow: 1 }}><Field label="Name" value={d.name} onChangeText={(v) => set('destinations', s.destinations.map((x, j) => (j === i ? { ...x, name: v } : x)))} /></View>
             <View style={{ flexBasis: 220, flexGrow: 2 }}><Field label="Photo link" value={d.image} autoCapitalize="none" onChangeText={(v) => set('destinations', s.destinations.map((x, j) => (j === i ? { ...x, image: v } : x)))} /></View>
             <View style={{ flexBasis: 140, flexGrow: 1 }}><Field label={`Category (${data.categories.map((c) => c.id).join(', ')})`} value={d.category} autoCapitalize="none" onChangeText={(v) => set('destinations', s.destinations.map((x, j) => (j === i ? { ...x, category: v } : x)))} /></View>

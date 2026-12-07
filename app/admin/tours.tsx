@@ -30,7 +30,7 @@ export default function AdminTours() {
         {list.map((t) => (
           <Pressable key={t.slug} onPress={() => router.push(`/admin/tour/${t.slug}`)} accessibilityRole="link" accessibilityLabel={`Edit ${t.title}`}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderTopWidth: 1, borderTopColor: C.line }}>
-            {t.image ? <Image source={{ uri: img(t.image) }} style={{ width: 64, height: 44, borderRadius: 6 }} /> : <View style={{ width: 64, height: 44, borderRadius: 6, backgroundColor: C.soft }} />}
+            {t.image ? <Image source={{ uri: img(t.image) }} resizeMethod="resize" style={{ width: 64, height: 44, borderRadius: 6 }} /> : <View style={{ width: 64, height: 44, borderRadius: 6, backgroundColor: C.soft }} />}
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <T w="semi" numberOfLines={narrow ? 2 : 1}>{t.title}</T>
               <T style={{ fontSize: 13, color: C.muted }}>{t.duration} · {data.categories.find((c) => c.id === t.category)?.name || t.category}{t.featured ? ' · on home page' : ''}</T>

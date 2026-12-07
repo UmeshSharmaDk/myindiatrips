@@ -17,7 +17,7 @@ export function TourCard({ t, catName, delay = 0, width }: { t: Card; catName?: 
       <Tilt onPress={() => router.push(`/tours/${t.slug}`)} accessibilityLabel={`${t.title}, ${t.duration}`} style={{ borderRadius: 14 }}>
         <View style={s.card}>
           <View>
-            {t.image ? <Image source={{ uri: img(t.image) }} style={{ width: '100%', height: 170 }} resizeMode="cover" accessibilityIgnoresInvertColors />
+            {t.image ? <Image source={{ uri: img(t.image) }} resizeMethod="resize" style={{ width: '100%', height: 170 }} resizeMode="cover" accessibilityIgnoresInvertColors />
               : <View style={{ height: 170, backgroundColor: C.soft }} />}
             {catName ? <View style={s.badge}><T w="semi" style={{ fontSize: 12, color: C.navy, lineHeight: 16 }}>{catName}</T></View> : null}
             {t.regularPrice > t.price && t.price ? (
@@ -54,7 +54,7 @@ function TourRow({ t, catName, delay }: { t: Card; catName?: string; delay: numb
       <Pressable onPress={() => router.push(`/tours/${t.slug}`)} accessibilityRole="link" accessibilityLabel={`${t.title}, ${t.duration}`}
         style={({ pressed }) => [s.row, pressed && { transform: [{ scale: 0.98 }] }]}>
         <View style={{ width: 118, backgroundColor: C.soft }}>
-          {t.image ? <Image source={{ uri: img(t.image) }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          {t.image ? <Image source={{ uri: img(t.image) }} resizeMethod="resize" style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
           {t.regularPrice > t.price && t.price ? (
             <View style={[s.badge, { top: 8, left: 8, backgroundColor: C.orange, paddingHorizontal: 7 }]}>
               <T w="semi" style={{ fontSize: 11, color: C.white, lineHeight: 15 }}>{Math.round((1 - t.price / t.regularPrice) * 100)}% off</T>
@@ -72,10 +72,21 @@ function TourRow({ t, catName, delay }: { t: Card; catName?: string; delay: numb
   );
 }
 
+const PAGE = 10;
+
 /** Wide screens: card grid. Phones: compact list. */
 export function TourGrid({ tours, catName }: { tours: Card[]; catName?: (id: string) => string | undefined }) {
+  // Phones get the list a screenful at a time: the next batch mounts when the end comes into view,
+  // so a tab with 89 tours doesn't build 89 rows and decode 89 photos up front.
+  const [n, setN] = useState(PAGE);
+  useEffect(() => setN(PAGE), [tours]);
   if (useNarrow()) {
-    return <View style={{ gap: 12 }}>{tours.map((t, i) => <TourRow key={t.slug} t={t} catName={catName?.(t.category)} delay={(i % 4) * 60} />)}</View>;
+    return (
+      <View style={{ gap: 12 }}>
+        {tours.slice(0, n).map((t, i) => <TourRow key={t.slug} t={t} catName={catName?.(t.category)} delay={(i % 4) * 60} />)}
+        {n < tours.length ? <Reveal key={n} onShow={() => setN(n + PAGE)} style={{ height: 1 }} /> : null}
+      </View>
+    );
   }
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, justifyContent: 'center' }}>
@@ -125,7 +136,7 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
     <View style={{ height, overflow: 'hidden', backgroundColor: C.navy }}>
       <Animated.View style={{ ...StyleSheet.absoluteFillObject, top: -80, transform: [{ translateY: parallax as never }] }}>
         {slides.map((sl, k) => (
-          <Animated.Image key={k} source={{ uri: img(sl.image) }} accessibilityLabel={sl.caption}
+          <Animated.Image key={k} source={{ uri: img(sl.image) }} resizeMethod="resize" accessibilityLabel={sl.caption}
             style={{ ...StyleSheet.absoluteFillObject, opacity: fades[k], transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1.18] }) }] }} resizeMode="cover" />
         ))}
       </Animated.View>
@@ -200,7 +211,7 @@ export function ThemeTiles({ themes }: { themes: { id: string; name: string; cou
     <Reveal key={c.id} kind="tilt" delay={(i % 5) * 60} style={narrow ? { width: 132 } : { flexGrow: 1, flexBasis: 110, maxWidth: 200 }}>
       <Tilt depth={1.4} accessibilityLabel={`${c.name}, ${c.count} tours`} onPress={() => router.push({ pathname: '/tours', params: { category: c.id } })} style={{ borderRadius: 14 }}>
         <View style={{ height: narrow ? 150 : 160, borderRadius: 14, overflow: 'hidden', backgroundColor: C.navy }}>
-          {c.image ? <Image source={{ uri: img(c.image) }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          {c.image ? <Image source={{ uri: img(c.image) }} resizeMethod="resize" style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
           <LinearGradient colors={['rgba(8,38,79,.1)', 'rgba(8,38,79,.85)']} style={StyleSheet.absoluteFill} />
           <View style={s.themeIcon}><Ionicons name={THEME_ICON[c.id] || 'compass'} size={18} color={C.white} /></View>
           <View style={{ position: 'absolute', left: 12, right: 12, bottom: 10 }}>
