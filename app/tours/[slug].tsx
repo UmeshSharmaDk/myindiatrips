@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Linking, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Page } from '@/components/layout';
-import { Button, Container, T } from '@/components/ui';
+import { Button, Container, Photo, Skeleton, T } from '@/components/ui';
 import { Reveal } from '@/components/motion';
 import { QuickEnquiry, TourCarousel } from '@/components/tours';
-import { api, img, rupees, waLink } from '@/lib/api';
+import { api, rupees, waLink } from '@/lib/api';
 import { useSite } from '@/lib/site';
 import { C } from '@/lib/theme';
 import type { Tour } from '@/lib/types';
@@ -31,7 +31,17 @@ export default function TourPage() {
   const { width } = useWindowDimensions();
   useEffect(() => { setTour(null); api<Tour>(`/api/tours/${slug}`).then(setTour).catch((e) => setError(e.message)); }, [slug]);
 
-  if (!tour) return <Page><View style={{ padding: 60, alignItems: 'center' }}>{error ? <T>{error}</T> : <ActivityIndicator size="large" color={C.navy} />}</View></Page>;
+  if (!tour) {
+    return <Page>{error ? <View style={{ padding: 60, alignItems: 'center' }}><T>{error}</T></View> : (
+      <Container style={{ paddingVertical: width >= 900 ? 28 : 18, gap: 12 }} >
+        <Skeleton style={{ height: 14, width: '30%' }} />
+        <Skeleton style={{ height: 28, width: '85%' }} />
+        <Skeleton style={{ height: width >= 900 ? 440 : 260, borderRadius: 14, marginTop: 6 }} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>{[0, 1, 2].map((i) => <Skeleton key={i} style={{ width: 96, height: 64 }} />)}</View>
+        {[90, 100, 95, 70].map((w, i) => <Skeleton key={i} style={{ height: 14, width: `${w}%` }} />)}
+      </Container>
+    )}</Page>;
+  }
   const photos = [tour.image, ...tour.gallery].filter(Boolean);
   const wa = site ? waLink(site.settings.whatsapp, `Hi My India Trips, I'm interested in "${tour.title}" (${tour.duration}). Please share details.`) : '';
   const wide = width >= 900;
@@ -65,13 +75,13 @@ export default function TourPage() {
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: 24, alignItems: 'flex-start' }}>
           <View style={{ flex: 2, gap: 18, width: '100%' }}>
             <Reveal kind="zoom">
-              {photos.length ? <Image source={{ uri: img(photos[photo]) }} resizeMethod="resize" style={{ width: '100%', height: wide ? 440 : 260, borderRadius: 14 }} resizeMode="cover" accessibilityLabel={tour.title} /> : null}
+              {photos.length ? <Photo uri={photos[photo]} width={wide ? 860 : width} style={{ width: '100%', height: wide ? 440 : 260, borderRadius: 14 }} label={tour.title} /> : null}
               {photos.length > 1 ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 10 }}>
                   {photos.map((p, i) => (
                     <Pressable key={p} onPress={() => setPhoto(i)} accessibilityRole="button" accessibilityLabel={`Photo ${i + 1}`}
                       style={{ borderRadius: 8, borderWidth: 3, borderColor: i === photo ? '#f07c0c' : 'transparent' }}>
-                      <Image source={{ uri: img(p) }} resizeMethod="resize" style={{ width: 96, height: 64, borderRadius: 5 }} />
+                      <Photo uri={p} width={96} style={{ width: 96, height: 64, borderRadius: 5 }} />
                     </Pressable>
                   ))}
                 </ScrollView>

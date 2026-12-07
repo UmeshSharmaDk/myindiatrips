@@ -1,6 +1,6 @@
 // Builds release/: the server, the web app, the over-the-air update for both apps,
 // and (if ANDROID_APK points at one) the APK for /download/android.
-// Hostinger runs release/ as a Node app: entry server/index.js, no dependencies.
+// Hostinger runs release/ as a Node app: entry server/index.js; its one dependency (sharp) is bundled.
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +34,10 @@ if (apk && fs.existsSync(apk)) {
   fs.writeFileSync(`${dir}/latest.json`, JSON.stringify({ version: app.version, apkFile, url: '/download/android', builtAt: new Date().toISOString() }));
 }
 
+// sharp (photo resizing) is the server's only dependency. Installed here with its Linux build and lockfile,
+// so the app works whether or not Hostinger runs npm install.
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 fs.writeFileSync(`${out}/package.json`, JSON.stringify({ name: 'myindiatrips-server', private: true, main: 'server/index.js',
-  scripts: { start: 'node server/index.js' }, engines: { node: '>=20' } }, null, 2));
+  scripts: { start: 'node server/index.js' }, dependencies: { sharp: pkg.devDependencies.sharp }, engines: { node: '>=20' } }, null, 2));
+run(`npm install --prefix ${out} --omit=dev --no-audit --no-fund --os=linux --cpu=x64 --libc=glibc`);
 console.log('release/ ready');

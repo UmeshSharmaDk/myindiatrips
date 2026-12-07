@@ -27,7 +27,7 @@ export default function Root() {
   return (
     <SiteProvider>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }} />
+      <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
     </SiteProvider>
   );
 }

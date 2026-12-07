@@ -10,6 +10,8 @@ process.env.ADMIN_PASSWORD = 'test-password';
 process.env.WP_UPLOADS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-wp-'));
 fs.mkdirSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07'), { recursive: true });
 fs.writeFileSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07', 'MANALI-1536x1536.jpg'), 'jpg');
+fs.writeFileSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07', 'big.png'), Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
 const server = require('./index');
 
 server.listen(0, async () => {
@@ -31,6 +33,13 @@ server.listen(0, async () => {
     assert.equal(photo.status, 200, 'falls back to the resized copy');
     assert.equal(photo.headers.get('content-type'), 'image/jpeg');
     assert.equal((await fetch(base + '/wp-content/uploads/2025/07/x.php')).status, 404);
+
+    const small = await fetch(base + '/img?u=/wp-content/uploads/2025/07/big.png&w=300');
+    assert.equal(small.status, 200, 'photos are resized');
+    assert.equal(small.headers.get('content-type'), 'image/webp');
+    assert.equal((await fetch(base + '/img?u=/wp-content/uploads/2025/07/MANALI.jpg&w=300', { redirect: 'manual' })).status, 302, 'unreadable photo: original');
+    assert.equal((await fetch(base + '/img?u=//evil.com/x.jpg', { redirect: 'manual' })).status, 404, 'no open redirect');
+    assert.equal((await fetch(base + '/img?u=https://example.com/x.jpg', { redirect: 'manual' })).status, 404, 'no open proxy');
 
     assert.equal((await fetch(base + '/download/android')).status, 404, 'no APK in tests');
     assert.match(await (await fetch(base + '/download/ios')).text(), /coming soon/);
