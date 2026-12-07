@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewStyle, type StyleProp } from 'react-native';
 
-// Scroll position shared by every animation on a page. Works the same on web, Android and iOS.
+// Scroll position shared by every animation on a page. The Android and iOS apps show pages without animations
+// (owner's choice): there Reveal, Tilt and Float render their content as is; Reveal still reports `onShow`.
 // On phones the scroll value is driven on the UI thread (parallax never waits for JS), and
 // scroll-in checks compare plain numbers instead of asking the native side for positions.
 const native = Platform.OS !== 'web';
@@ -51,7 +52,7 @@ export function Reveal({ children, kind = 'up', delay = 0, style, onShow }: { ch
   });
 
   useEffect(() => {
-    if (shown) return;
+    if (shown || (native && !onShow)) return;
     return ctx?.subscribe(check);
   }, [shown, height]);
 
@@ -62,6 +63,7 @@ export function Reveal({ children, kind = 'up', delay = 0, style, onShow }: { ch
     left: [{ translateX: lerp(-70) }],
     zoom: [{ scale: lerp(0.85, 1) }],
   }[kind];
+  if (native) return <View ref={ref} collapsable={false} onLayout={shown || !onShow ? undefined : measure} style={style}>{children}</View>;
   return (
     <Animated.View ref={ref as never} collapsable={false} onLayout={shown ? undefined : measure} style={{ ...StyleSheet.flatten(style), opacity: t, transform: transform as never }}>
       {children}
@@ -74,6 +76,13 @@ export function Tilt({ children, style, onPress, depth = 1, accessibilityLabel }
   children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; depth?: number; accessibilityLabel?: string;
 }) {
   const a = useRef(new Animated.Value(0)).current;
+  if (native) {
+    return (
+      <Pressable onPress={onPress} accessibilityRole={onPress ? 'link' : undefined} accessibilityLabel={accessibilityLabel} style={style}>
+        <View style={{ flex: 1, shadowColor: '#0d2a5c', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 3 }}>{children}</View>
+      </Pressable>
+    );
+  }
   const go = (v: number) => Animated.spring(a, { toValue: v, useNativeDriver: native, friction: 7, tension: 60 }).start();
   return (
     <Pressable onPress={onPress} onHoverIn={native ? undefined : () => go(1)} onHoverOut={native ? undefined : () => go(0)} onPressIn={() => go(1)} onPressOut={() => go(0)}
@@ -99,11 +108,13 @@ export function Tilt({ children, style, onPress, depth = 1, accessibilityLabel }
 export function Float({ children, range = 12, duration = 2600 }: { children: ReactNode; range?: number; duration?: number }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (native) return;
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(v, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
       Animated.timing(v, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
     ]));
     loop.start(); return () => loop.stop();
   }, []);
+  if (native) return <>{children}</>;
   return <Animated.View style={{ transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -range] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '4deg'] }) }] }}>{children}</Animated.View>;
 }

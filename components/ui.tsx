@@ -1,10 +1,37 @@
-import type { ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle, type TextInputProps } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle, type TextInputProps } from 'react-native';
+import { img } from '@/lib/api';
 import { Link, type Href } from 'expo-router';
 import { C, F, MAX } from '@/lib/theme';
 
 export function T({ style, w = 'regular', ...p }: TextProps & { w?: keyof typeof F }) {
   return <Text {...p} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15, lineHeight: 23 }, style]} />;
+}
+
+/** Grey pulsing block that stands in for text or a photo while it loads. */
+export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const a = useRef(new Animated.Value(0.55)).current;
+  useEffect(() => {
+    const go = (v: number) => Animated.timing(a, { toValue: v, duration: 700, useNativeDriver: Platform.OS !== 'web' });
+    const loop = Animated.loop(Animated.sequence([go(1), go(0.55)]));
+    loop.start(); return () => loop.stop();
+  }, []);
+  return <Animated.View style={[{ backgroundColor: '#dfe6f0', borderRadius: 8, opacity: a }, style]} />;
+}
+
+/** A photo resized by the server to `width` (how wide it shows), with a skeleton until it has loaded.
+ *  If the small copy fails, it falls back to the original. */
+export function Photo({ uri, width, style, label }: { uri?: string; width: number; style?: StyleProp<ViewStyle>; label?: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const [full, setFull] = useState(false);
+  useEffect(() => { setLoaded(false); setFull(false); }, [uri]);
+  return (
+    <View style={[{ overflow: 'hidden' }, style]}>
+      {loaded ? null : <Skeleton style={[StyleSheet.absoluteFill, { borderRadius: 0 }]} />}
+      {uri ? <Image source={{ uri: img(uri, full ? undefined : width) }} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityLabel={label}
+        accessibilityIgnoresInvertColors onLoad={() => setLoaded(true)} onError={() => (full ? setLoaded(true) : setFull(true))} /> : null}
+    </View>
+  );
 }
 
 /** Phone-width screen (website on a phone, and the Android/iOS apps). */

@@ -1,11 +1,16 @@
-import { Platform } from 'react-native';
+import { PixelRatio, Platform } from 'react-native';
 import Constants from 'expo-constants';
 
 // The website calls its own server; the apps call the live site.
 export const API_BASE = Platform.OS === 'web' ? '' : (process.env.EXPO_PUBLIC_API_URL || Constants.expoConfig?.extra?.apiUrl || '');
 
-/** Full URL for an image: uploads are stored as /uploads/..., everything else is already absolute. */
-export const img = (u?: string) => (!u ? undefined : u.startsWith('/') ? API_BASE + u : u);
+/** Full URL for an image: uploads are stored as /uploads/..., everything else is already absolute.
+ *  With `width` (how wide it shows, in points), a WebP resized by our server to fit the screen instead of the full-size original. */
+export const img = (u?: string, width?: number) => {
+  if (!u) return undefined;
+  if (width && !u.startsWith('data:')) return `${API_BASE}/img?w=${Math.round(width * Math.min(PixelRatio.get(), 2))}&u=${encodeURIComponent(u)}`;
+  return u.startsWith('/') ? API_BASE + u : u;
+};
 
 export async function api<T>(path: string, opts: { method?: string; body?: unknown; token?: string | null } = {}): Promise<T> {
   const r = await fetch(API_BASE + path, {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,7 +7,7 @@ import { C } from '@/lib/theme';
 import { api, img, rupees, waLink } from '@/lib/api';
 import { useSite } from '@/lib/site';
 import type { Settings, TourCard as Card } from '@/lib/types';
-import { Button, Field, T, useNarrow } from './ui';
+import { Button, Field, Photo, Skeleton, T, useNarrow } from './ui';
 import { Reveal, Tilt, useScrollY } from './motion';
 
 export function TourCard({ t, catName, delay = 0, width }: { t: Card; catName?: string; delay?: number; width?: number }) {
@@ -17,7 +17,7 @@ export function TourCard({ t, catName, delay = 0, width }: { t: Card; catName?: 
       <Tilt onPress={() => router.push(`/tours/${t.slug}`)} accessibilityLabel={`${t.title}, ${t.duration}`} style={{ borderRadius: 14 }}>
         <View style={s.card}>
           <View>
-            {t.image ? <Image source={{ uri: img(t.image) }} resizeMethod="resize" style={{ width: '100%', height: 170 }} resizeMode="cover" accessibilityIgnoresInvertColors />
+            {t.image ? <Photo uri={t.image} width={width || 400} style={{ width: '100%', height: 170 }} />
               : <View style={{ height: 170, backgroundColor: C.soft }} />}
             {catName ? <View style={s.badge}><T w="semi" style={{ fontSize: 12, color: C.navy, lineHeight: 16 }}>{catName}</T></View> : null}
             {t.regularPrice > t.price && t.price ? (
@@ -54,7 +54,7 @@ function TourRow({ t, catName, delay }: { t: Card; catName?: string; delay: numb
       <Pressable onPress={() => router.push(`/tours/${t.slug}`)} accessibilityRole="link" accessibilityLabel={`${t.title}, ${t.duration}`}
         style={({ pressed }) => [s.row, pressed && { transform: [{ scale: 0.98 }] }]}>
         <View style={{ width: 118, backgroundColor: C.soft }}>
-          {t.image ? <Image source={{ uri: img(t.image) }} resizeMethod="resize" style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          {t.image ? <Photo uri={t.image} width={118} style={StyleSheet.absoluteFill} /> : null}
           {t.regularPrice > t.price && t.price ? (
             <View style={[s.badge, { top: 8, left: 8, backgroundColor: C.orange, paddingHorizontal: 7 }]}>
               <T w="semi" style={{ fontSize: 11, color: C.white, lineHeight: 15 }}>{Math.round((1 - t.price / t.regularPrice) * 100)}% off</T>
@@ -70,6 +70,32 @@ function TourRow({ t, catName, delay }: { t: Card; catName?: string; delay: numb
       </Pressable>
     </Reveal>
   );
+}
+
+/** Stand-in for the tour list while it loads: the shape of the rows (phones) or cards. */
+export function TourListSkeleton({ count = 4 }: { count?: number }) {
+  const narrow = useNarrow();
+  const items = Array.from({ length: count }, (_, i) => narrow ? (
+    <View key={i} style={s.row}>
+      <Skeleton style={{ width: 118, borderRadius: 0 }} />
+      <View style={{ flex: 1, padding: 12, gap: 8 }}>
+        <Skeleton style={{ height: 11, width: '35%' }} />
+        <Skeleton style={{ height: 16, width: '90%' }} />
+        <Skeleton style={{ height: 13, width: '45%' }} />
+        <Skeleton style={{ height: 18, width: '55%', marginTop: 'auto' }} />
+      </View>
+    </View>
+  ) : (
+    <View key={i} style={[s.card, { flexGrow: 1, flexBasis: 260, maxWidth: 400, minHeight: 330, flex: undefined }]}>
+      <Skeleton style={{ height: 170, borderRadius: 0 }} />
+      <View style={{ padding: 16, gap: 10 }}>
+        <Skeleton style={{ height: 18, width: '85%' }} />
+        <Skeleton style={{ height: 14, width: '40%' }} />
+        <Skeleton style={{ height: 22, width: '50%' }} />
+      </View>
+    </View>
+  ));
+  return <View accessibilityLabel="Loading tours" style={narrow ? { gap: 12 } : { flexDirection: 'row', flexWrap: 'wrap', gap: 20, justifyContent: 'center' }}>{items}</View>;
 }
 
 const PAGE = 10;
@@ -107,7 +133,8 @@ export function TourCarousel({ tours, catName }: { tours: Card[]; catName?: (id:
   );
 }
 
-/** Hero: photos cross-fade every 5 s with a slow zoom, and drift slower than the page when scrolling. */
+/** Hero: photos cross-fade every 5 s with a slow zoom, and drift slower than the page when scrolling.
+ *  In the apps the photo just changes, with no fade, zoom or drift. */
 export function HeroSlider({ s, children }: { s: Settings; children: React.ReactNode }) {
   const slides = s.heroSlides.length ? s.heroSlides : [{ image: '', caption: '' }];
   const [i, setI] = useState(0);
@@ -123,20 +150,20 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
       Animated.timing(zoom, { toValue: 1, duration: 12000, easing: Easing.inOut(Easing.quad), useNativeDriver: native }),
       Animated.timing(zoom, { toValue: 0, duration: 12000, easing: Easing.inOut(Easing.quad), useNativeDriver: native }),
     ]));
-    loop.start();
+    if (!native) loop.start();
     return () => { clearInterval(timer); loop.stop(); };
   }, [slides.length]);
   useEffect(() => {
-    fades.forEach((f, k) => Animated.timing(f, { toValue: k === i ? 1 : 0, duration: 1100, useNativeDriver: native }).start());
+    fades.forEach((f, k) => native ? f.setValue(k === i ? 1 : 0) : Animated.timing(f, { toValue: k === i ? 1 : 0, duration: 1100, useNativeDriver: native }).start());
   }, [i]);
 
-  const parallax = scrollY ? scrollY.interpolate({ inputRange: [0, 600], outputRange: [0, 160], extrapolate: 'clamp' }) : 0;
+  const parallax = scrollY && !native ? scrollY.interpolate({ inputRange: [0, 600], outputRange: [0, 160], extrapolate: 'clamp' }) : 0;
   const height = width < 700 ? 510 : 600;
   return (
     <View style={{ height, overflow: 'hidden', backgroundColor: C.navy }}>
       <Animated.View style={{ ...StyleSheet.absoluteFillObject, top: -80, transform: [{ translateY: parallax as never }] }}>
         {slides.map((sl, k) => (
-          <Animated.Image key={k} source={{ uri: img(sl.image) }} resizeMethod="resize" accessibilityLabel={sl.caption}
+          <Animated.Image key={k} source={{ uri: img(sl.image, width) }} accessibilityLabel={sl.caption}
             style={{ ...StyleSheet.absoluteFillObject, opacity: fades[k], transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1.18] }) }] }} resizeMode="cover" />
         ))}
       </Animated.View>
@@ -211,7 +238,7 @@ export function ThemeTiles({ themes }: { themes: { id: string; name: string; cou
     <Reveal key={c.id} kind="tilt" delay={(i % 5) * 60} style={narrow ? { width: 132 } : { flexGrow: 1, flexBasis: 110, maxWidth: 200 }}>
       <Tilt depth={1.4} accessibilityLabel={`${c.name}, ${c.count} tours`} onPress={() => router.push({ pathname: '/tours', params: { category: c.id } })} style={{ borderRadius: 14 }}>
         <View style={{ height: narrow ? 150 : 160, borderRadius: 14, overflow: 'hidden', backgroundColor: C.navy }}>
-          {c.image ? <Image source={{ uri: img(c.image) }} resizeMethod="resize" style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          {c.image ? <Photo uri={c.image} width={200} style={StyleSheet.absoluteFill} /> : null}
           <LinearGradient colors={['rgba(8,38,79,.1)', 'rgba(8,38,79,.85)']} style={StyleSheet.absoluteFill} />
           <View style={s.themeIcon}><Ionicons name={THEME_ICON[c.id] || 'compass'} size={18} color={C.white} /></View>
           <View style={{ position: 'absolute', left: 12, right: 12, bottom: 10 }}>

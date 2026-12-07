@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Linking, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Page } from '@/components/layout';
-import { Button, Chip, ChipRow, Container, SectionTitle, T } from '@/components/ui';
+import { Button, Chip, ChipRow, Container, Photo, SectionTitle, Skeleton, T } from '@/components/ui';
 import { Float, Reveal, Tilt } from '@/components/motion';
-import { HeroSlider, QuickEnquiry, ThemeTiles, TourCarousel } from '@/components/tours';
+import { HeroSlider, QuickEnquiry, ThemeTiles, TourCarousel, TourListSkeleton } from '@/components/tours';
 import { useSite } from '@/lib/site';
-import { img, nights, searchTours, waLink } from '@/lib/api';
+import { nights, searchTours, waLink } from '@/lib/api';
 import { C, F } from '@/lib/theme';
 
 export default function Home() {
@@ -32,9 +32,18 @@ export default function Home() {
   const shortTrips = useMemo(() => (site?.tours || []).filter((t) => { const n = nights(t.duration); return n > 0 && n <= 3; }), [site]);
 
   if (!site) {
-    return <Page hideFooter><View style={{ padding: 60, alignItems: 'center', gap: 14 }}>
-      {error ? <><T>{error}</T><Button label="Try again" onPress={reload} /></> : <ActivityIndicator size="large" color={C.navy} />}
-    </View></Page>;
+    return <Page hideFooter>{error ? <View style={{ padding: 60, alignItems: 'center', gap: 14 }}><T>{error}</T><Button label="Try again" onPress={reload} /></View> : (
+      <View style={{ gap: 22 }}>
+        <Skeleton style={{ height: width < 700 ? 510 : 600, borderRadius: 0 }} />
+        <Container style={{ gap: 16 }}>
+          <Skeleton style={{ height: 28, width: '60%', maxWidth: 360, alignSelf: 'center' }} />
+          <View style={{ flexDirection: 'row', gap: 14, overflow: 'hidden' }}>
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} style={{ width: width < 700 ? 150 : 240, height: width < 700 ? 200 : 170, borderRadius: 14 }} />)}
+          </View>
+          <TourListSkeleton count={3} />
+        </Container>
+      </View>
+    )}</Page>;
   }
   const s = site.settings;
   const search = () => router.push({ pathname: '/tours', params: q.trim() ? { q: q.trim() } : {} });
@@ -46,7 +55,7 @@ export default function Home() {
     <Reveal key={d.name} kind="tilt" delay={i * 80} style={narrow ? { width: 150 } : { flexGrow: 1, flexBasis: 190, maxWidth: 260 }}>
       <Tilt depth={1.6} accessibilityLabel={`${d.name} tours`} onPress={() => router.push({ pathname: '/tours', params: byName || !d.category ? { q: d.name } : { category: d.category } })} style={{ borderRadius: 14 }}>
         <View style={{ height: narrow ? 200 : 170, borderRadius: 14, overflow: 'hidden', backgroundColor: C.soft }}>
-          <Image source={{ uri: img(d.image) }} resizeMethod="resize" style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <Photo uri={d.image} width={260} style={StyleSheet.absoluteFill} />
           <View style={st.destLabel}>
             <Ionicons name="location" size={16} color={C.white} />
             <View style={{ flex: 1 }}>
@@ -176,7 +185,7 @@ export default function Home() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {s.gallery.slice(0, 8).map((g, i) => (
                 <Tilt key={g} depth={1.8} style={{ flexGrow: 1, flexBasis: narrow ? 140 : 180, height: narrow ? 120 : 160, borderRadius: 10 }}>
-                  <Image source={{ uri: img(g) }} resizeMethod="resize" style={{ flex: 1, borderRadius: 10 }} resizeMode="cover" accessibilityLabel={`Travel photo ${i + 1}`} />
+                  <Photo uri={g} width={narrow ? 200 : 300} style={{ flex: 1, borderRadius: 10 }} label={`Travel photo ${i + 1}`} />
                 </Tilt>
               ))}
             </View>

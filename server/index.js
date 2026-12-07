@@ -1,4 +1,4 @@
-// My India Trips server: JSON API, admin API, app updates and the web build. No dependencies.
+// My India Trips server: JSON API, admin API, app updates and the web build. One dependency: sharp, for resizing photos.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -206,6 +206,38 @@ function wpPhoto(root, rel) {
   } catch { return null; }
 }
 const findWpPhoto = (rel) => WP_UPLOADS.reduce((hit, root) => hit || wpPhoto(root, rel), null);
+
+// Resized photos: /img?u=<photo address>&w=<width in px>. Full-size originals are several MB; phones get a small WebP instead.
+// sharp ships inside release/node_modules (see scripts/build-release.mjs). Without it, the original is sent as before.
+let sharp = null;
+try { sharp = require('sharp'); } catch { console.log('sharp not installed: photos are sent full size'); }
+const WIDTHS = [160, 320, 480, 640, 960, 1280, 1920]; // a few fixed sizes, so the disk cache stays small
+const REMOTE = /^https:\/\/raw\.githubusercontent\.com\/UmeshSharmaDk\//; // the only other host our photos come from
+const IMG_CACHE = path.join(store.DATA_DIR, 'img-cache');
+async function original(u) {
+  if (u.startsWith('/uploads/')) { const f = inside(store.UPLOADS, u.slice(8)); return f && fs.promises.readFile(f).catch(() => null); }
+  if (u.startsWith('/wp-content/uploads/')) { const f = findWpPhoto(u.slice(19)); return f && fs.promises.readFile(f).catch(() => null); }
+  if (!REMOTE.test(u)) return null;
+  const r = await fetch(u, { signal: AbortSignal.timeout(15000) }).catch(() => null);
+  return r?.ok ? Buffer.from(await r.arrayBuffer()) : null;
+}
+// ponytail: cached copies never expire; an edited photo gets a new address (uploads are named by content), so that's fine.
+async function resized(res, u, w) {
+  if (!/^\/(uploads|wp-content\/uploads)\//.test(u) && !REMOTE.test(u)) return fail(res, 404, 'Not found');
+  if (!sharp) return send(res, 302, '', { Location: u });
+  const width = WIDTHS.find((x) => x >= w) || WIDTHS[WIDTHS.length - 1];
+  const file = path.join(IMG_CACHE, crypto.createHash('sha1').update(u).digest('hex') + '-' + width + '.webp');
+  const headers = { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable' };
+  const hit = await fs.promises.readFile(file).catch(() => null);
+  if (hit) return send(res, 200, hit, headers);
+  const buf = await original(u);
+  if (!buf) return fail(res, 404, 'Not found');
+  try {
+    const out = await sharp(buf).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
+    fs.promises.mkdir(IMG_CACHE, { recursive: true }).then(() => fs.promises.writeFile(file, out)).catch(() => {});
+    return send(res, 200, out, headers);
+  } catch { return send(res, 302, '', { Location: u }); } // not an image sharp can read: send the original
+}
 const IOS_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My India Trips iPhone app | Coming soon</title><style>body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#0d3b7a;color:#fff;
 min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}main{padding:32px;max-width:420px}h1{font-size:28px;margin:0 0 12px}
@@ -263,6 +295,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/updates/manifest') { const r = await updates.handleManifest(req, url, /^(localhost|127\.)/.test(req.headers.host || '') ? `http://${req.headers.host}` : base); return send(res, r.status, r.body, r.headers); }
     if (p === '/updates/assets') { const r = await updates.handleAsset(url); return send(res, r.status, r.body, r.headers); }
     if (p.startsWith('/uploads/')) { const f = inside(store.UPLOADS, p.slice(8)); return f ? serveFile(res, f, 'public, max-age=31536000, immutable') : fail(res, 404, 'Not found'); }
+    if (p === '/img') return await resized(res, url.searchParams.get('u') || '', Number(url.searchParams.get('w')) || 640);
     if (p.startsWith('/wp-content/uploads/')) { const f = findWpPhoto(p.slice(19)); return f ? serveFile(res, f, 'public, max-age=2592000') : fail(res, 404, 'Not found'); }
     if (p === '/download/android') {
       try {

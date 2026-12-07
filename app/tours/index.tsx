@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Page } from '@/components/layout';
 import { Chip, ChipRow, Container, SectionTitle, T } from '@/components/ui';
 import { Reveal } from '@/components/motion';
-import { TourGrid } from '@/components/tours';
+import { TourGrid, TourListSkeleton } from '@/components/tours';
 import { nights, searchTours } from '@/lib/api';
 import { useSite } from '@/lib/site';
 import { C, F } from '@/lib/theme';
@@ -62,7 +62,7 @@ export default function Tours() {
             <Chip label={`Sort: ${(SORT[sort] || SORT[''])[0]}`} active={!!sort} onPress={() => set({ sort: sorts[(sorts.indexOf(sort) + 1) % sorts.length] })} />
           </ChipRow>
         </View>
-        {list.length ? <TourGrid tours={list} catName={catName} />
+        {!site ? <TourListSkeleton count={6} /> : list.length ? <TourGrid tours={list} catName={catName} />
           : <T style={{ textAlign: 'center', color: C.muted }}>No tours match. Try another filter or WhatsApp us for a custom trip.</T>}
       </Container>
     </Page>
