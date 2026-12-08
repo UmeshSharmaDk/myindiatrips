@@ -52,7 +52,7 @@ export default function Enquire() {
             </View>
             <Field label="Anything else?" value={f.message} onChangeText={set('message')} multiline />
             {/* Spam trap: hidden from people, bots fill it in. */}
-            <TextInput value={f.website} onChangeText={set('website')} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+            <TextInput value={f.website} onChangeText={set('website')} accessibilityLabel="Leave this field empty" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
               style={{ position: 'absolute', width: 1, height: 1, opacity: 0, left: -9999 }} tabIndex={-1} />
             {error ? <T style={{ color: '#b3261e' }} accessibilityLiveRegion="polite">{error}</T> : null}
             <Button label={busy ? 'Sending…' : 'Send enquiry'} onPress={submit} disabled={busy || !f.name || !f.phone} />

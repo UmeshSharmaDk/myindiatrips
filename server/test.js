@@ -34,6 +34,13 @@ server.listen(0, async () => {
     assert.equal(photo.headers.get('content-type'), 'image/jpeg');
     assert.equal((await fetch(base + '/wp-content/uploads/2025/07/x.php')).status, 404);
 
+    const llms = await (await fetch(base + '/llms.txt')).text();
+    assert.ok(llms.startsWith('# My India Trips') && llms.includes('](http'), 'llms.txt has a heading and links');
+    assert.equal((await fetch(base + '/.well-known/ard.json')).status, 404, 'missing files are 404, not the app');
+    const big = await fetch(base + '/api/site', { headers: { 'Accept-Encoding': 'br' } });
+    assert.equal(big.headers.get('content-encoding'), 'br', 'responses are compressed');
+    assert.ok((await big.json()).tours.length, 'compressed JSON still parses');
+
     const small = await fetch(base + '/img?u=/wp-content/uploads/2025/07/big.png&w=300');
     assert.equal(small.status, 200, 'photos are resized');
     assert.equal(small.headers.get('content-type'), 'image/webp');

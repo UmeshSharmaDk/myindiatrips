@@ -3,6 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 const store = require('./store');
 const updates = require('./updates');
 
@@ -17,7 +18,7 @@ const WP_UPLOADS = [process.env.WP_UPLOADS_DIR, path.join(WP_BACKUP, 'wp-content
 const RELEASES = process.env.APP_RELEASE_DIR || path.join(__dirname, '..', 'app-release');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
-  '.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml' };
+  '.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml', '.map': 'application/json' };
 const STATUSES = ['new', 'contacted', 'confirmed', 'closed'];
 // Policy pages: URL -> [settings.policies key, page title]. The text is edited in the admin.
 const POLICIES = { '/privacy-policy': ['privacy', 'Privacy Policy'], '/terms-and-conditions': ['terms', 'Terms & Conditions'],
@@ -31,10 +32,26 @@ const SECURITY = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAME
   'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 
 // ---------- helpers ----------
-function send(res, status, body, headers = {}) {
-  const isBuf = Buffer.isBuffer(body) || typeof body === 'string';
-  res.writeHead(status, { ...SECURITY, ...(isBuf ? {} : { 'Content-Type': 'application/json' }), ...headers });
-  res.end(isBuf ? body : JSON.stringify(body));
+// Text (pages, scripts, JSON, fonts) goes out Brotli- or gzip-compressed; static files are compressed once and kept in memory.
+const COMPRESSIBLE = /^(text\/|application\/(javascript|json|xml)|image\/svg|font\/ttf)/;
+const packed = new Map(); // ponytail: unbounded, but only holds the files of one web build (a few MB)
+function send(res, status, body, headers = {}, req = res.req) {
+  if (!Buffer.isBuffer(body) && typeof body !== 'string') { body = JSON.stringify(body); headers = { 'Content-Type': 'application/json', ...headers }; }
+  const type = headers['Content-Type'] || '';
+  const accept = String(req?.headers['accept-encoding'] || '');
+  const enc = body.length > 1024 && COMPRESSIBLE.test(type) ? (/\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null) : null;
+  if (enc) {
+    const key = headers.cacheKey && enc + headers.cacheKey;
+    let out = key && packed.get(key);
+    if (!out) {
+      out = enc === 'br' ? zlib.brotliCompressSync(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: key && body.length < 2e6 ? 11 : 5 } }) : zlib.gzipSync(body);
+      if (key) packed.set(key, out);
+    }
+    body = out; headers = { ...headers, 'Content-Encoding': enc, Vary: 'Accept-Encoding' };
+  }
+  const { cacheKey, ...h } = headers;
+  res.writeHead(status, { ...SECURITY, ...h });
+  res.end(body);
 }
 const fail = (res, status, error) => send(res, status, { error });
 
@@ -189,7 +206,9 @@ async function api(req, res, url) {
 function serveFile(res, file, cache, headers = {}) {
   fs.readFile(file, (err, data) => {
     if (err) return fail(res, 404, 'Not found');
-    send(res, 200, data, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': cache, ...headers });
+    // Web build files never change in place (a new build restarts the server), so their compressed copy can be reused.
+    send(res, 200, data, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': cache,
+      ...(file.startsWith(WEB) ? { cacheKey: file } : {}), ...headers });
   });
 }
 const inside = (root, rel) => { const f = path.resolve(root, '.' + rel); return f.startsWith(path.resolve(root) + path.sep) ? f : null; };
@@ -211,7 +230,7 @@ const findWpPhoto = (rel) => WP_UPLOADS.reduce((hit, root) => hit || wpPhoto(roo
 // sharp ships inside release/node_modules (see scripts/build-release.mjs). Without it, the original is sent as before.
 let sharp = null;
 try { sharp = require('sharp'); } catch { console.log('sharp not installed: photos are sent full size'); }
-const WIDTHS = [160, 320, 480, 640, 960, 1280, 1920]; // a few fixed sizes, so the disk cache stays small
+const WIDTHS = [160, 320, 480, 640, 960, 1280, 1440, 1920]; // keep in step with lib/api.ts // a few fixed sizes, so the disk cache stays small
 const REMOTE = /^https:\/\/raw\.githubusercontent\.com\/UmeshSharmaDk\//; // the only other host our photos come from
 const IMG_CACHE = path.join(store.DATA_DIR, 'img-cache');
 async function original(u) {
@@ -226,14 +245,14 @@ async function resized(res, u, w) {
   if (!/^\/(uploads|wp-content\/uploads)\//.test(u) && !REMOTE.test(u)) return fail(res, 404, 'Not found');
   if (!sharp) return send(res, 302, '', { Location: u });
   const width = WIDTHS.find((x) => x >= w) || WIDTHS[WIDTHS.length - 1];
-  const file = path.join(IMG_CACHE, crypto.createHash('sha1').update(u).digest('hex') + '-' + width + '.webp');
+  const file = path.join(IMG_CACHE, crypto.createHash('sha1').update(u).digest('hex') + '-' + width + '-q60.webp');
   const headers = { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable' };
   const hit = await fs.promises.readFile(file).catch(() => null);
   if (hit) return send(res, 200, hit, headers);
   const buf = await original(u);
   if (!buf) return fail(res, 404, 'Not found');
   try {
-    const out = await sharp(buf).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
+    const out = await sharp(buf).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 60 }).toBuffer();
     fs.promises.mkdir(IMG_CACHE, { recursive: true }).then(() => fs.promises.writeFile(file, out)).catch(() => {});
     return send(res, 200, out, headers);
   } catch { return send(res, 302, '', { Location: u }); } // not an image sharp can read: send the original
@@ -256,14 +275,39 @@ function serveApp(res, pathname, base) {
     const title = t ? `${t.title} | My India Trips` : policy ? `${policy[1]} | My India Trips` : 'My India Trips | Tour packages for Himachal, Kashmir, Ladakh & more';
     const desc = t ? (t.summary || t.title) : policy ? `${policy[1]} of My India Trips, Himachal tour packages with pickup from Delhi and Chandigarh.`
       : 'Manali, Shimla, Kashmir, Ladakh and pilgrimage tours with pickup from Delhi and Chandigarh. Book on WhatsApp.';
-    let img = t?.image || store.db.settings?.heroSlides?.[0]?.image || '';
+    const hero = store.db.settings?.heroSlides?.[0]?.image || '';
+    let img = t?.image || hero;
     if (img.startsWith('/')) img = base + img;
+    // Start the photo and font downloads with the page, before the app's script runs: the home page's first hero photo is its
+    // largest element (srcset/sizes must match HeroSlider's <img> exactly, or the browser downloads it twice).
+    const preload = (pathname === '/' && hero ? `<link rel="preload" as="image" fetchpriority="high" imagesrcset="${esc(srcset(hero))}" imagesizes="100vw">` : '')
+      + FONTS.map((f) => `<link rel="preload" as="font" type="font/ttf" href="${f}" crossorigin>`).join('');
     const meta = `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta property="og:title" content="${esc(title)}">`
-      + `<meta property="og:description" content="${esc(desc)}">${img ? `<meta property="og:image" content="${esc(img)}">` : ''}`;
+      + `<meta property="og:description" content="${esc(desc)}">${img ? `<meta property="og:image" content="${esc(img)}">` : ''}`
+      + preload;
     send(res, 200, html.replace(/<title>.*?<\/title>/s, meta), { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
   });
 }
 
+const srcset = (u) => WIDTHS.map((w) => `/img?w=${w}&u=${encodeURIComponent(u)} ${w}w`).join(', ');
+// The two Poppins weights the first screen's text uses (the rest load as the app asks for them).
+const FONT_DIR = path.join(WEB, 'assets', 'node_modules', '@expo-google-fonts', 'poppins');
+const FONTS = ['400Regular', '800ExtraBold'].flatMap((w) => {
+  try { return fs.readdirSync(path.join(FONT_DIR, w)).filter((n) => n.endsWith('.ttf')).map((n) => `/assets/node_modules/@expo-google-fonts/poppins/${w}/${n}`); }
+  catch { return []; }
+});
+
+// For AI assistants and agents: a plain Markdown guide to the site (https://llmstxt.org).
+function llms(base) {
+  const s = store.db.settings || {};
+  const tours = store.db.tours.filter((t) => t.published);
+  return `# My India Trips\n\n> Tour packages for Himachal (Manali, Shimla), Kashmir, Ladakh, pilgrimages and more, with pickup from Delhi and Chandigarh.`
+    + ` Book by phone or WhatsApp ${s.phone || ''} or with the enquiry form.\n\n## Pages\n\n`
+    + `- [Home](${base}/): featured tours and destinations\n- [All tours](${base}/tours): every package with filters\n`
+    + `- [Enquire](${base}/enquire): ask for a quote\n- [Track an enquiry](${base}/track)\n- [Contact](${base}/contact)\n`
+    + Object.entries(POLICIES).map(([u, [, name]]) => `- [${name}](${base}${u})\n`).join('')
+    + `\n## Tours\n\n` + tours.map((t) => `- [${t.title}](${base}/tours/${t.slug}): ${[t.duration, t.location, t.price ? `from Rs ${t.price} per person` : ''].filter(Boolean).join(', ')}\n`).join('');
+}
 function sitemap(base) {
   const day = new Date().toISOString().slice(0, 10);
   const urls = ['/', '/tours', '/enquire', '/contact', '/track', ...Object.keys(POLICIES),
@@ -291,6 +335,7 @@ const server = http.createServer(async (req, res) => {
     if ((r = p.match(/^\/st_tour\/([a-z0-9-]+)\/?$/))) return send(res, 301, '', { Location: store.db.tours.some((t) => t.slug === r[1]) ? '/tours/' + r[1] : '/tours' });
     if (OLD_PAGES[p.replace(/(.)\/$/, '$1')]) return send(res, 301, '', { Location: OLD_PAGES[p.replace(/(.)\/$/, '$1')] });
     if (p === '/sitemap.xml') return send(res, 200, sitemap(base), { 'Content-Type': MIME['.xml'], 'Cache-Control': 'public, max-age=3600' });
+    if (p === '/llms.txt') return send(res, 200, llms(base), { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
     if (p === '/robots.txt') return send(res, 200, robots(base), { 'Content-Type': MIME['.txt'], 'Cache-Control': 'public, max-age=86400' });
     if (p === '/updates/manifest') { const r = await updates.handleManifest(req, url, /^(localhost|127\.)/.test(req.headers.host || '') ? `http://${req.headers.host}` : base); return send(res, r.status, r.body, r.headers); }
     if (p === '/updates/assets') { const r = await updates.handleAsset(url); return send(res, r.status, r.body, r.headers); }
@@ -309,7 +354,13 @@ const server = http.createServer(async (req, res) => {
     // once it is on the App Store / TestFlight, redirect this to that link (the printed QR codes keep working).
     if (p === '/download/ios') return send(res, 200, IOS_PAGE, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
     const f = p !== '/' && inside(WEB, p);
-    if (f && fs.existsSync(f) && fs.statSync(f).isFile()) return serveFile(res, f, p.startsWith('/_expo/') ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
+    // Files under /_expo/ and /assets/ have a content hash in their name, so browsers may keep them for a year.
+    if (f && fs.existsSync(f) && fs.statSync(f).isFile()) {
+      return serveFile(res, f, /^\/(_expo|assets)\//.test(p) ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
+        f.endsWith('.js') && fs.existsSync(f + '.map') ? { SourceMap: p + '.map' } : {});
+    }
+    // A missing file (a path with an extension, or a /.well-known/ lookup) is a real 404, not the app's HTML.
+    if (/^\/\.well-known\/|\.[a-z0-9]+$/i.test(p)) return fail(res, 404, 'Not found');
     return serveApp(res, p, base);
   } catch (e) {
     if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : 'Server error');

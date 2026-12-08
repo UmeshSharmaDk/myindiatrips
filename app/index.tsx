@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Page } from '@/components/layout';
 import { Button, Chip, ChipRow, Container, Photo, SectionTitle, Skeleton, T } from '@/components/ui';
 import { Float, Reveal, Tilt } from '@/components/motion';
@@ -80,7 +80,7 @@ export default function Home() {
         <Container style={{ paddingTop: narrow ? 28 : 70 }}>
           <Reveal kind="up">
             <T w="black" accessibilityRole="header" style={{ fontSize: narrow ? 36 : 66, lineHeight: narrow ? 42 : 72, color: '#0d2a5c' }}>
-              {s.heroTitle}{'\n'}<T w="black" style={{ color: '#f07c0c', fontSize: narrow ? 36 : 66, lineHeight: narrow ? 42 : 72 }}>{s.heroAccent}</T>
+              {s.heroTitle}{'\n'}<T w="black" style={{ color: C.orange, fontSize: narrow ? 36 : 66, lineHeight: narrow ? 42 : 72 }}>{s.heroAccent}</T>
             </T>
           </Reveal>
           <Reveal kind="up" delay={150}>

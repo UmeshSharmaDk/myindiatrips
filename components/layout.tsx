@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Animated, Image, Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Link, usePathname, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { C } from '@/lib/theme';
 import { useSite } from '@/lib/site';
 import { waLink } from '@/lib/api';
@@ -63,7 +63,7 @@ function Header() {
               const active = path === String(n.href).split('?')[0] && (n.href === '/' || n.href === '/tours' || path !== '/tours');
               return (
                 <Link key={n.label} href={n.href} asChild>
-                  <Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.nav, active && { backgroundColor: '#f07c0c' }])}>
+                  <Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.nav, active && { backgroundColor: C.orange }])}>
                     <T w="medium" style={{ fontSize: 14, color: active ? C.white : C.ink }}>{n.label}</T>
                   </Pressable>
                 </Link>
@@ -137,7 +137,7 @@ function TabBar() {
   const path = usePathname();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 4) }]} accessibilityRole="tablist">
+    <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 4) }]} role="navigation">
       {TABS.map((t) => {
         const active = t.href === '/' ? path === '/' : path.startsWith(t.href);
         const color = active ? C.orangeText : C.muted;

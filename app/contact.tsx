@@ -1,6 +1,6 @@
 import { Linking, View } from 'react-native';
 import { Link } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Page, POLICY_LINKS } from '@/components/layout';
 import { Button, Container, SectionTitle, T } from '@/components/ui';
 import { Reveal, Tilt } from '@/components/motion';
