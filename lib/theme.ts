@@ -2,8 +2,8 @@ export const C = {
   navy: '#0d3b7a',
   navyDark: '#08264f',
   blue: '#1a5bb8',
-  orange: '#e06a00', // button orange: passes contrast with white bold text
-  orangeText: '#c45c00', // orange for text on white
+  orange: '#b85400', // button orange: 4.9:1 with white text (WCAG AA)
+  orangeText: '#b85400', // orange for text on white
   bg: '#f5f8fc',
   soft: '#e9f0f9',
   ink: '#0d2244',

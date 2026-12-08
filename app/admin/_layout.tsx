@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Link, Slot, usePathname, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { AdminProvider, useAdmin } from '@/lib/admin';
 import { Button, Field, T } from '@/components/ui';
 import { BrandLogo } from '@/components/layout';
@@ -95,7 +95,7 @@ function Gate() {
         <Pressable onPress={logout} accessibilityRole="button" accessibilityLabel="Sign out" style={s.icon}><Ionicons name="log-out-outline" size={22} color={C.white} /></Pressable>
       </View>
       {content}
-      <View style={[s.tabs, { paddingBottom: Math.max(insets.bottom, 4) }]} accessibilityRole="tablist">
+      <View style={[s.tabs, { paddingBottom: Math.max(insets.bottom, 4) }]} role="navigation">
         {MENU.map((m) => {
           const active = isActive(path, m.href);
           const color = active ? C.orangeText : C.muted;
@@ -124,7 +124,7 @@ const s = StyleSheet.create({
   side: { width: 250, backgroundColor: C.navy, paddingHorizontal: 14, paddingVertical: 22, gap: 4 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10 },
   itemOn: { backgroundColor: 'rgba(255,255,255,.14)', borderLeftWidth: 3, borderLeftColor: '#f07c0c' },
-  badge: { backgroundColor: '#e06a00', borderRadius: 999, minWidth: 22, paddingHorizontal: 6, alignItems: 'center' },
+  badge: { backgroundColor: C.orange, borderRadius: 999, minWidth: 22, paddingHorizontal: 6, alignItems: 'center' },
   top: { backgroundColor: C.navy, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 10, gap: 4 },
   icon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   tabs: { flexDirection: 'row', backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.line },

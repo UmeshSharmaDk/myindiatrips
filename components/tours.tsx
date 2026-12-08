@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { C } from '@/lib/theme';
-import { api, img, rupees, waLink } from '@/lib/api';
+import { api, rupees, waLink } from '@/lib/api';
 import { useSite } from '@/lib/site';
 import type { Settings, TourCard as Card } from '@/lib/types';
 import { Button, Field, Photo, Skeleton, T, useNarrow } from './ui';
@@ -138,6 +138,9 @@ export function TourCarousel({ tours, catName }: { tours: Card[]; catName?: (id:
 export function HeroSlider({ s, children }: { s: Settings; children: React.ReactNode }) {
   const slides = s.heroSlides.length ? s.heroSlides : [{ image: '', caption: '' }];
   const [i, setI] = useState(0);
+  // Only the first photo loads with the page; each next one loads while the one before it shows.
+  const [shown, setShown] = useState(0);
+  useEffect(() => { const t = setTimeout(() => setShown((m) => Math.max(m, 1)), 3000); return () => clearTimeout(t); }, []);
   const fades = useRef(slides.map((_, k) => new Animated.Value(k === 0 ? 1 : 0))).current;
   const zoom = useRef(new Animated.Value(0)).current;
   const scrollY = useScrollY();
@@ -154,6 +157,7 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
     return () => { clearInterval(timer); loop.stop(); };
   }, [slides.length]);
   useEffect(() => {
+    setShown((m) => Math.max(m, i + 1));
     fades.forEach((f, k) => native ? f.setValue(k === i ? 1 : 0) : Animated.timing(f, { toValue: k === i ? 1 : 0, duration: 1100, useNativeDriver: native }).start());
   }, [i]);
 
@@ -162,9 +166,10 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
   return (
     <View style={{ height, overflow: 'hidden', backgroundColor: C.navy }}>
       <Animated.View style={{ ...StyleSheet.absoluteFillObject, top: -80, transform: [{ translateY: parallax as never }] }}>
-        {slides.map((sl, k) => (
-          <Animated.Image key={k} source={{ uri: img(sl.image, width) }} accessibilityLabel={sl.caption}
-            style={{ ...StyleSheet.absoluteFillObject, opacity: fades[k], transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1.18] }) }] }} resizeMode="cover" />
+        {slides.map((sl, k) => k > shown ? null : (
+          <Animated.View key={k} style={{ ...StyleSheet.absoluteFillObject, opacity: fades[k], transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1.18] }) }] }}>
+            <Photo uri={sl.image} width={width} priority={k === 0} label={sl.caption} style={StyleSheet.absoluteFill} />
+          </Animated.View>
         ))}
       </Animated.View>
       <LinearGradient pointerEvents="none" style={StyleSheet.absoluteFill}
@@ -172,10 +177,12 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
         locations={[0, 0.4, width < 700 ? 1 : 0.68]} start={width < 700 ? { x: 0, y: 0 } : { x: 0, y: 0.5 }} end={width < 700 ? { x: 0, y: 1 } : { x: 1, y: 0.5 }} />
       {children}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: width < 700 ? 178 : 130, alignItems: 'center' }}>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', width: '100%', maxWidth: 1240, paddingHorizontal: 20 }}>
+      <View style={{ flexDirection: 'row', gap: 2, alignItems: 'center', width: '100%', maxWidth: 1240, paddingHorizontal: 20 }}>
         {slides.map((sl, k) => (
-          <Pressable key={k} onPress={() => setI(k)} accessibilityRole="button" accessibilityLabel={`Show photo: ${sl.caption}`} hitSlop={14}
-            style={{ width: k === i ? 34 : 12, height: 12, borderRadius: 6, backgroundColor: k === i ? '#f07c0c' : 'rgba(13,59,122,.35)' }} />
+          <Pressable key={k} onPress={() => setI(k)} accessibilityRole="button" accessibilityLabel={`Show photo: ${sl.caption}`}
+            style={{ minWidth: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: k === i ? 34 : 12, height: 12, borderRadius: 6, backgroundColor: k === i ? C.orange : 'rgba(13,59,122,.35)' }} />
+          </Pressable>
         ))}
         <T w="medium" style={{ marginLeft: 8, fontSize: 13, color: C.navy }}>{slides[i]?.caption}</T>
       </View>
@@ -217,7 +224,7 @@ export function QuickEnquiry({ tour = '', title = 'Get a free quote' }: { tour?:
         <View style={s.qf}><Field label="Travel dates" value={f.travelDate} onChangeText={set('travelDate')} placeholder="e.g. 20–25 Dec" /></View>
         <View style={s.qf}><Field label="Travellers" value={f.people} onChangeText={set('people')} placeholder="e.g. 2 adults" /></View>
       </View>
-      <TextInput value={f.website} onChangeText={set('website')} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      <TextInput value={f.website} onChangeText={set('website')} accessibilityLabel="Leave this field empty" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
         style={{ position: 'absolute', width: 1, height: 1, opacity: 0, left: -9999 }} tabIndex={-1} />
       {error ? <T style={{ color: '#b3261e' }}>{error}</T> : null}
       <Button label={busy ? 'Sending…' : 'Request a call back'} onPress={submit} disabled={busy || !f.name || !f.phone} />

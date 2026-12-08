@@ -12,6 +12,11 @@ export const img = (u?: string, width?: number) => {
   return u.startsWith('/') ? API_BASE + u : u;
 };
 
+/** Server photo sizes (keep in step with WIDTHS in server/index.js). */
+const WIDTHS = [160, 320, 480, 640, 960, 1280, 1440, 1920];
+/** Web only: every resized copy of a photo, so the browser picks the one that fits (server/index.js builds the same string for its preload). */
+export const imgSrcSet = (u: string) => WIDTHS.map((w) => `${API_BASE}/img?w=${w}&u=${encodeURIComponent(u)} ${w}w`).join(', ');
+
 export async function api<T>(path: string, opts: { method?: string; body?: unknown; token?: string | null } = {}): Promise<T> {
   const r = await fetch(API_BASE + path, {
     method: opts.method || 'GET',

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle, type TextInputProps } from 'react-native';
-import { img } from '@/lib/api';
+import { img, imgSrcSet } from '@/lib/api';
 import { Link, type Href } from 'expo-router';
 import { C, F, MAX } from '@/lib/theme';
 
@@ -20,15 +20,22 @@ export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 /** A photo resized by the server to `width` (how wide it shows), with a skeleton until it has loaded.
- *  If the small copy fails, it falls back to the original. */
-export function Photo({ uri, width, style, label }: { uri?: string; width: number; style?: StyleProp<ViewStyle>; label?: string }) {
+ *  If the small copy fails, it falls back to the original. `priority`: the page's main photo (loads first, not lazily). */
+export function Photo({ uri, width, style, label, priority }: { uri?: string; width: number; style?: StyleProp<ViewStyle>; label?: string; priority?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const [full, setFull] = useState(false);
   useEffect(() => { setLoaded(false); setFull(false); }, [uri]);
   return (
     <View style={[{ overflow: 'hidden' }, style]}>
       {loaded ? null : <Skeleton style={[StyleSheet.absoluteFill, { borderRadius: 0 }]} />}
-      {uri ? <Image source={{ uri: img(uri, full ? undefined : width) }} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityLabel={label}
+      {uri && Platform.OS === 'web' ? (
+        // A real <img> on the web (react-native-web's Image is a background-image): lazy loading, srcset sized to the
+        // slot it fills, and object-fit so the photo keeps its shape.
+        <img src={full ? img(uri) : img(uri, width)} srcSet={full ? undefined : imgSrcSet(uri)} sizes={priority ? '100vw' : `auto, ${Math.round(width)}px`}
+          loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async" alt={label || ''} draggable={false}
+          onLoad={() => setLoaded(true)} onError={() => (full ? setLoaded(true) : setFull(true))}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+      ) : uri ? <Image source={{ uri: img(uri, full ? undefined : width) }} resizeMode="cover" style={StyleSheet.absoluteFill} accessibilityLabel={label}
         accessibilityIgnoresInvertColors onLoad={() => setLoaded(true)} onError={() => (full ? setLoaded(true) : setFull(true))} /> : null}
     </View>
   );

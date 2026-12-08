@@ -10,7 +10,7 @@ const out = 'release';
 const app = JSON.parse(fs.readFileSync('app.json', 'utf8')).expo;
 
 fs.rmSync(out, { recursive: true, force: true });
-run('npx expo export --platform web --output-dir dist');
+run('npx expo export --platform web --output-dir dist --source-maps'); // source maps: readable errors in browser dev tools
 run('npx expo export --platform android --platform ios --output-dir dist-native');
 
 fs.cpSync('server', `${out}/server`, { recursive: true, filter: (f) => !f.endsWith('test.js') });
