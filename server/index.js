@@ -263,7 +263,7 @@ min-height:100vh;display:flex;align-items:center;justify-content:center;text-ali
 p{opacity:.9;line-height:1.5}a{display:block;margin:14px 0;padding:14px;border-radius:12px;background:#f07c0c;color:#fff;font-weight:700;text-decoration:none}
 a.alt{background:#25d366}</style></head><body><main><h1>iPhone app coming soon</h1><p>Our iPhone app is on its way to the App Store.
 Until then, browse every tour and book on our website or WhatsApp.</p><a href="/">Open the website</a>
-<a class="alt" href="https://wa.me/917357575724">Chat on WhatsApp</a></main></body></html>`;
+<a class="alt" href="https://wa.me/918054119059">Chat on WhatsApp</a></main></body></html>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // The web build is a single-page app; give search engines and link previews a real title per tour.

@@ -65,6 +65,9 @@ function load() {
   // Settings added in later releases (e.g. policy texts) get their default from the seed.
   const seed = JSON.parse(fs.readFileSync(SEED, 'utf8')).settings;
   db.settings = { ...seed, ...db.settings, policies: { ...seed.policies, ...db.settings.policies } };
+  // The old contact number (+91 73575 75724) was retired on 11 Dec 2026: swap it wherever the live data still has it.
+  const swap = (o) => JSON.parse(JSON.stringify(o).replace(/(91)?73575 ?75724/g, (m, cc) => (cc ? '91' : '') + (m.includes(' ') ? '80541 19059' : '8054119059')));
+  db.settings = swap(db.settings); db.tours = swap(db.tours);
   for (const t of db.tours) {
     const [cover, ...gallery] = (PHOTOS[t.slug] || []).map((f) => WP + f);
     if (!t.image && cover) { t.image = cover; if (!t.gallery?.length) t.gallery = gallery; }
