@@ -12,6 +12,10 @@ fs.mkdirSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07'), { recursive: t
 fs.writeFileSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07', 'MANALI-1536x1536.jpg'), 'jpg');
 fs.writeFileSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07', 'big.png'), Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+// Live data saved before the number change: the old contact number must be swapped on load.
+const oldDb = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'seed.json'), 'utf8'));
+Object.assign(oldDb.settings, { phone: '+91 73575 75724', whatsapp: '917357575724', policies: { terms: 'WhatsApp +91 73575 75724 or 7357575724' } });
+fs.writeFileSync(path.join(process.env.DATA_DIR, 'db.json'), JSON.stringify({ ...oldDb, enquiries: [] }));
 const server = require('./index');
 
 server.listen(0, async () => {
@@ -24,6 +28,9 @@ server.listen(0, async () => {
   try {
     const site = await call('GET', '/api/site');
     assert.equal(site.status, 200);
+    assert.equal(site.json.settings.phone, '+91 80541 19059');
+    assert.equal(site.json.settings.whatsapp, '918054119059');
+    assert.ok(!JSON.stringify(site.json).includes('73575'), 'old contact number is gone');
     assert.ok(site.json.tours.length >= 50, 'all imported tours are listed');
     assert.ok(!('itinerary' in site.json.tours[0]), 'list sends cards only');
 
