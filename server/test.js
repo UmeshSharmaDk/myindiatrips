@@ -6,6 +6,9 @@ const path = require('node:path');
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-'));
 process.env.ADMIN_PASSWORD = 'test-password';
+// A stand-in for the web build, so page titles and descriptions can be checked without building it.
+process.env.WEB_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-web-'));
+fs.writeFileSync(path.join(process.env.WEB_DIR, 'index.html'), '<html><head><title>x</title></head></html>');
 // A stand-in for the old WordPress uploads folder: one resized copy, original removed.
 process.env.WP_UPLOADS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-wp-'));
 fs.mkdirSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07'), { recursive: true });
@@ -26,6 +29,14 @@ server.listen(0, async () => {
     return { status: r.status, json: await r.json().catch(() => null) };
   };
   try {
+    // Each page gets its own title and meta description, even tours whose stored summaries are the same.
+    const heads = await Promise.all(['/', '/tours', '/contact', '/tours/manali-4n-5d', '/tours/manali-5n-6d', '/tours/shimla-manali-5n-6d']
+      .map(async (u) => (await (await fetch(base + u)).text()).match(/<title>.*?<meta name="description" content="[^"]*"/s)?.[0]));
+    assert.equal(new Set(heads).size, heads.length, 'titles and descriptions are unique');
+    for (const h of heads) {
+      const [, title, desc] = h.match(/<title>(.*?)<\/title>.*content="(.*)"/s).map((x) => x.replace(/&amp;/g, '&'));
+      assert.ok(title.length <= 60 && desc.length >= 70 && desc.length <= 160, 'title and description lengths: ' + h);
+    }
     const site = await call('GET', '/api/site');
     assert.equal(site.status, 200);
     assert.equal(site.json.settings.phone, '+91 80541 19059');
