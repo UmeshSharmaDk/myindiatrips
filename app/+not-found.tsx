@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <Page>
       <View style={{ padding: 60, alignItems: 'center', gap: 16 }}>
-        <T w="bold" style={{ fontSize: 26 }}>Page not found</T>
+        <T w="bold" h={1} style={{ fontSize: 26 }}>Page not found</T>
         <T>This page has moved. Our tours are all one tap away.</T>
         <Button label="See all tours" href="/tours" />
       </View>

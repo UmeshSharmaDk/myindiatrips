@@ -79,7 +79,7 @@ export default function Home() {
       <HeroSlider s={s}>
         <Container style={{ paddingTop: narrow ? 28 : 70 }}>
           <Reveal kind="up">
-            <T w="black" accessibilityRole="header" style={{ fontSize: narrow ? 36 : 66, lineHeight: narrow ? 42 : 72, color: '#0d2a5c' }}>
+            <T w="black" h={1} style={{ fontSize: narrow ? 36 : 66, lineHeight: narrow ? 42 : 72, color: '#0d2a5c' }}>
               {s.heroTitle}{'\n'}<T w="black" style={{ color: C.orange, fontSize: narrow ? 36 : 66, lineHeight: narrow ? 42 : 72 }}>{s.heroAccent}</T>
             </T>
           </Reveal>
@@ -151,7 +151,7 @@ export default function Home() {
       <View style={{ backgroundColor: C.soft, marginTop: narrow ? 36 : 64 }}>
         <Container style={{ paddingVertical: 40, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
           <Reveal kind="left" style={{ flexGrow: 3, flexBasis: 560, flexShrink: 1 }}>
-            <T w="bold" accessibilityRole="header" style={{ fontSize: 24, color: C.navy, textAlign: 'center', marginBottom: 18 }}>Why Choose My India Trips?</T>
+            <T w="bold" h={2} style={{ fontSize: 24, color: C.navy, textAlign: 'center', marginBottom: 18 }}>Why Choose My India Trips?</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' }}>
               {s.whyUs.map((w, i) => (
                 <View key={w} style={{ flexGrow: 1, flexBasis: 130, alignItems: 'center', gap: 8 }}>
@@ -170,7 +170,7 @@ export default function Home() {
       <Container style={{ paddingVertical: 48, flexDirection: 'row', flexWrap: 'wrap', gap: 32 }}>
         {s.reviews.length ? (
           <Reveal kind="left" style={{ flexGrow: 1, flexBasis: 320, flexShrink: 1, gap: 12 }}>
-            <T w="bold" accessibilityRole="header" style={{ fontSize: 22 }}>What Our Travellers Say</T>
+            <T w="bold" h={2} style={{ fontSize: 22 }}>What Our Travellers Say</T>
             {s.reviews.slice(0, 2).map((r) => (
               <View key={r.name + r.text.slice(0, 10)} style={{ backgroundColor: C.white, borderRadius: 14, padding: 18, gap: 8 }}>
                 <T style={{ fontStyle: 'italic' }}>“{r.text}”</T>
@@ -181,7 +181,7 @@ export default function Home() {
         ) : null}
         {s.gallery.length ? (
           <Reveal style={{ flexGrow: 2, flexBasis: 480, flexShrink: 1 }}>
-            <T w="bold" accessibilityRole="header" style={{ fontSize: 22, marginBottom: 14 }}>Travel Gallery</T>
+            <T w="bold" h={2} style={{ fontSize: 22, marginBottom: 14 }}>Travel Gallery</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {s.gallery.slice(0, 8).map((g, i) => (
                 <Tilt key={g} depth={1.8} style={{ flexGrow: 1, flexBasis: narrow ? 140 : 180, height: narrow ? 120 : 160, borderRadius: 10 }}>

@@ -31,7 +31,7 @@ export default function SiteSettings() {
   const pick = async (fn: (url: string) => void) => { try { const u = await upload(); if (u) fn(u); } catch (e) { setMsg((e as Error).message); } };
   return (
     <View style={{ gap: 16, maxWidth: 900 }}>
-      <T w="bold" accessibilityRole="header" style={{ fontSize: 26 }}>Home page & contact</T>
+      <T w="bold" h={1} style={{ fontSize: 26 }}>Home page & contact</T>
       <Card title="Contact details">
         <Row>
           {(['phone', 'whatsapp', 'email', 'address'] as const).map((k) => (

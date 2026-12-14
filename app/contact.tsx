@@ -20,7 +20,7 @@ export default function Contact() {
   return (
     <Page>
       <Container style={{ paddingVertical: 40 }}>
-        <Reveal><SectionTitle first="Contact" accent="Us" sub="Pickup from Delhi and Chandigarh: airport, railway station or bus stand." /></Reveal>
+        <Reveal><SectionTitle h1 first="Contact" accent="Us" sub="Pickup from Delhi and Chandigarh: airport, railway station or bus stand." /></Reveal>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18, justifyContent: 'center' }}>
           {items.map((it, i) => (
             <Reveal key={it.title} kind="tilt" delay={i * 90} style={{ flexBasis: 150, flexGrow: 1, maxWidth: 300 }}>

@@ -27,7 +27,7 @@ function Login() {
     <View style={{ flex: 1, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center', padding: 20 }}>
       <View style={{ backgroundColor: C.white, borderRadius: 18, padding: 28, gap: 14, width: '100%', maxWidth: 380 }}>
         <BrandLogo height={60} />
-        <T w="semi" accessibilityRole="header" style={{ fontSize: 17 }}>Admin sign in</T>
+        <T w="semi" h={1} style={{ fontSize: 17 }}>Admin sign in</T>
         <Field label="Password" value={pw} onChangeText={setPw} secureTextEntry autoComplete="current-password" onSubmitEditing={go} />
         {err ? <T style={{ color: '#b3261e' }}>{err}</T> : null}
         <Button label="Sign in" kind="navy" onPress={go} disabled={!pw} />

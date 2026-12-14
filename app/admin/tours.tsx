@@ -22,7 +22,7 @@ export default function AdminTours() {
   return (
     <View style={{ gap: 16 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-        <T w="bold" accessibilityRole="header" style={{ fontSize: 26 }}>Packages ({data.tours.length})</T>
+        <T w="bold" h={1} style={{ fontSize: 26 }}>Packages ({data.tours.length})</T>
         <Button label="+ New package" href="/admin/tour/new" />
       </View>
       <Field label="Search" value={q} onChangeText={setQ} placeholder="Package name" />

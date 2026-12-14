@@ -40,7 +40,7 @@ export default function Enquiries() {
   const list = data.enquiries.filter((e) => filter === 'all' || e.status === filter);
   return (
     <View style={{ gap: 14 }}>
-      <T w="bold" accessibilityRole="header" style={{ fontSize: 26 }}>Enquiries</T>
+      <T w="bold" h={1} style={{ fontSize: 26 }}>Enquiries</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {['new', 'contacted', 'confirmed', 'closed', 'all'].map((s) => (
           <Chip key={s} label={`${s[0].toUpperCase() + s.slice(1)} (${s === 'all' ? data.enquiries.length : data.enquiries.filter((e) => e.status === s).length})`} active={filter === s} onPress={() => setFilter(s)} />

@@ -23,7 +23,7 @@ export default function Track() {
   return (
     <Page>
       <Container style={{ paddingVertical: 40, maxWidth: 620 }}>
-        <Reveal><SectionTitle first="Track" accent="Enquiry" sub="Enter the enquiry ID you got after sending your request." /></Reveal>
+        <Reveal><SectionTitle h1 first="Track" accent="Enquiry" sub="Enter the enquiry ID you got after sending your request." /></Reveal>
         <Reveal style={{ backgroundColor: C.white, borderRadius: 16, padding: 22, gap: 14 }}>
           <Field label="Enquiry ID" value={id} onChangeText={setId} placeholder="MIT-XXXXXX" autoCapitalize="characters" onSubmitEditing={() => look()} />
           <Button label="Check status" onPress={() => look()} disabled={!id.trim()} />
