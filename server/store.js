@@ -53,13 +53,16 @@ function load() {
     if (!db.tours.some((x) => x.slug === t.slug)) db.tours.push(t);
   }
   db.fixedSlugs ||= [];
-  for (const [slug, fix] of Object.entries(JSON.parse(fs.readFileSync(FIXES, 'utf8')))) {
-    const t = db.tours.find((x) => x.slug === slug);
-    if (!t || db.fixedSlugs.includes(slug)) continue;
-    db.fixedSlugs.push(slug);
+  // A fix with "rev" is applied again under a new id (slug@rev), for tours whose earlier fix already ran.
+  // Text that the fix only extends (it starts with the current text) is replaced too, so admin rewrites stay.
+  for (const [slug, { rev, ...fix }] of Object.entries(JSON.parse(fs.readFileSync(FIXES, 'utf8')))) {
+    const t = db.tours.find((x) => x.slug === slug); const id = rev ? `${slug}@${rev}` : slug;
+    if (!t || db.fixedSlugs.includes(id)) continue;
+    db.fixedSlugs.push(id);
     for (const [k, v] of Object.entries(fix)) {
       const cur = t[k];
-      if (!cur || (Array.isArray(cur) && !cur.length) || (k === 'price' && cur < 1000)) t[k] = v;
+      if (!cur || (Array.isArray(cur) && !cur.length) || (k === 'price' && cur < 1000)
+        || (typeof cur === 'string' && typeof v === 'string' && v.length > cur.length && v.startsWith(cur))) t[k] = v;
     }
   }
   // Settings added in later releases (e.g. policy texts) get their default from the seed.
