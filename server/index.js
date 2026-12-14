@@ -266,15 +266,51 @@ Until then, browse every tour and book on our website or WhatsApp.</p><a href="/
 <a class="alt" href="https://wa.me/918054119059">Chat on WhatsApp</a></main></body></html>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+// Title and meta description of each fixed page: every page needs its own, or search results show the same snippet for all of them.
+const PAGES = {
+  '/': ['My India Trips | Himachal, Kashmir & Ladakh Tour Packages',
+    'Manali, Shimla, Kashmir, Ladakh and pilgrimage tours with pickup from Delhi and Chandigarh. Book on WhatsApp.'],
+  '/tours': ['All Tour Packages: Himachal, Kashmir & More | My India Trips',
+    'Browse every My India Trips package: Himachal, Kashmir, Ladakh, Kerala, Rajasthan, Char Dham and more. Filter by destination and duration.'],
+  '/enquire': ['Enquire About a Tour & Get a Quote | My India Trips',
+    'Send us your travel dates, group size and the tour you like, and we reply with a quote on WhatsApp or by phone within a few hours.'],
+  '/contact': ['Contact My India Trips: Phone, WhatsApp & Office Address',
+    'Call or WhatsApp My India Trips, email us or find our office address for help with Himachal tour bookings and travel questions.'],
+  '/track': ['Track Your Tour Enquiry by Enquiry ID | My India Trips',
+    'Check the status of a tour enquiry you sent to My India Trips: enter the enquiry ID you got after sending it to see where it stands.'],
+};
+// Search results cut titles after about 60 characters: drop taglines in brackets, add the length (4N/5D) when the name
+// lacks it so tours with the same name differ, and keep the brand only when it fits.
+function tourTitle(t) {
+  let name = String(t.title || '').replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').replace(/[\s–-]+$/, '').trim();
+  const n = String(t.duration).match(/(\d+)\s*n/i), d = String(t.duration).match(/(\d+)\s*d/i);
+  if (n && d && !/\d/.test(name)) name += ` ${n[1]}N/${d[1]}D`;
+  if (name.length + 17 <= 60) return name + ' | My India Trips';
+  return name.length <= 60 ? name : name.slice(0, 60).replace(/[\s,.;:–-]+\S*$/, '');
+}
+// Built from the tour's own name, length and sights, so no two tours share one (many imported summaries are the same or just "Overview").
+function tourDescription(t) {
+  const clean = (x) => String(x || '').replace(/\s+/g, ' ').trim().replace(/[.;,\s]+$/, '');
+  const parts = [[clean(t.title), clean(t.duration)].filter(Boolean).join(', ')];
+  const sights = (t.highlights || []).map(clean).filter((h) => h && h.length < 60).slice(0, 3);
+  if (sights.length) parts.push(sights.join(', '));
+  if (clean(t.summary).length >= 50 && !/^about /i.test(t.summary)) parts.push(clean(t.summary));
+  let d = parts.join('. ') + '.';
+  // Search engines cut snippets after about 160 characters and treat very short ones as thin: keep it between 70 and 155.
+  if (d.length < 70) d += ' A tour package from My India Trips: ask on WhatsApp for dates and a quote.';
+  if (d.length > 155) d = d.slice(0, 152).replace(/[\s,.;:–-]+\S*$/, '') + '...';
+  return d;
+}
+
 // The web build is a single-page app; give search engines and link previews a real title per tour.
 function serveApp(res, pathname, base) {
   fs.readFile(path.join(WEB, 'index.html'), 'utf8', (err, html) => {
     if (err) return send(res, 503, 'The website is being built. Please try again in a minute.', { 'Content-Type': 'text/plain' });
     const t = pathname.match(/^\/tours\/([a-z0-9-]+)\/?$/) && store.db.tours.find((x) => x.slug === pathname.split('/')[2] && x.published);
     const policy = POLICIES[pathname.replace(/\/$/, '')];
-    const title = t ? `${t.title} | My India Trips` : policy ? `${policy[1]} | My India Trips` : 'My India Trips | Tour packages for Himachal, Kashmir, Ladakh & more';
-    const desc = t ? (t.summary || t.title) : policy ? `${policy[1]} of My India Trips, Himachal tour packages with pickup from Delhi and Chandigarh.`
-      : 'Manali, Shimla, Kashmir, Ladakh and pilgrimage tours with pickup from Delhi and Chandigarh. Book on WhatsApp.';
+    const page = PAGES[pathname.replace(/(.)\/$/, '$1')] || PAGES['/'];
+    const title = t ? tourTitle(t) : policy ? `${policy[1]} | My India Trips` : page[0];
+    const desc = t ? tourDescription(t) : policy ? `${policy[1]} of My India Trips, Himachal tour packages with pickup from Delhi and Chandigarh.` : page[1];
     const hero = store.db.settings?.heroSlides?.[0]?.image || '';
     let img = t?.image || hero;
     if (img.startsWith('/')) img = base + img;
