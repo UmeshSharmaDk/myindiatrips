@@ -29,9 +29,9 @@ export function PolicyPage({ id }: { id: keyof Policies }) {
   return (
     <Page>
       <Container style={{ paddingVertical: 36, maxWidth: 860, gap: 12 }}>
-        <T w="bold" accessibilityRole="header" style={{ fontSize: 30, color: C.navy }}>{title}</T>
+        <T w="bold" h={1} style={{ fontSize: 30, color: C.navy }}>{title}</T>
         {blocks(text).map((b, i) =>
-          b.kind === 'h' ? <T key={i} w="semi" accessibilityRole="header" style={{ fontSize: 20, marginTop: 10 }}>{b.lines[0]}</T>
+          b.kind === 'h' ? <T key={i} w="semi" h={2} style={{ fontSize: 20, marginTop: 10 }}>{b.lines[0]}</T>
           : b.kind === 'li' ? (
             <View key={i} style={{ gap: 6 }}>
               {b.lines.map((l, j) => <T key={j} style={{ lineHeight: 24, paddingLeft: 14 }}>{'•  ' + l}</T>)}

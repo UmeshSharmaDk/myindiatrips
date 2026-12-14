@@ -114,7 +114,7 @@ export default function Dashboard() {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
         <View>
           <T style={{ color: C.muted }}>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</T>
-          <T w="bold" accessibilityRole="header" style={{ fontSize: narrow ? 23 : 28, lineHeight: narrow ? 30 : 36 }}>
+          <T w="bold" h={1} style={{ fontSize: narrow ? 23 : 28, lineHeight: narrow ? 30 : 36 }}>
             Good {hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}
           </T>
         </View>

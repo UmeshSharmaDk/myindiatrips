@@ -13,7 +13,7 @@ import type { Tour } from '@/lib/types';
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
     <Reveal style={{ backgroundColor: C.white, borderRadius: 14, padding: 20, gap: 10 }}>
-      <T w="bold" accessibilityRole="header" style={{ fontSize: 20 }}>{title}</T>{children}
+      <T w="bold" h={2} style={{ fontSize: 20 }}>{title}</T>{children}
     </Reveal>
   );
 const List = ({ items, icon, color }: { items: string[]; icon: 'checkmark-circle' | 'close-circle'; color: string }) => (
@@ -32,10 +32,12 @@ export default function TourPage() {
   useEffect(() => { setTour(null); api<Tour>(`/api/tours/${slug}`).then(setTour).catch((e) => setError(e.message)); }, [slug]);
 
   if (!tour) {
-    return <Page>{error ? <View style={{ padding: 60, alignItems: 'center' }}><T>{error}</T></View> : (
+    // Keep exactly one H1 while the tour loads or fails, using the title already in the site data.
+    const title = site?.tours.find((t) => t.slug === slug)?.title;
+    return <Page>{error ? <View style={{ padding: 60, alignItems: 'center', gap: 8 }}><T w="bold" h={1} style={{ fontSize: 26, lineHeight: 34, textAlign: 'center' }}>{title || 'Tour not found'}</T><T>{error}</T></View> : (
       <Container style={{ paddingVertical: width >= 900 ? 28 : 18, gap: 12 }} >
         <Skeleton style={{ height: 14, width: '30%' }} />
-        <Skeleton style={{ height: 28, width: '85%' }} />
+        {title ? <T w="bold" h={1} style={{ fontSize: width >= 900 ? 34 : 26, lineHeight: width >= 900 ? 42 : 34 }}>{title}</T> : <Skeleton style={{ height: 28, width: '85%' }} />}
         <Skeleton style={{ height: width >= 900 ? 440 : 260, borderRadius: 14, marginTop: 6 }} />
         <View style={{ flexDirection: 'row', gap: 8 }}>{[0, 1, 2].map((i) => <Skeleton key={i} style={{ width: 96, height: 64 }} />)}</View>
         {[90, 100, 95, 70].map((w, i) => <Skeleton key={i} style={{ height: 14, width: `${w}%` }} />)}
@@ -69,7 +71,7 @@ export default function TourPage() {
       <Container style={{ paddingVertical: wide ? 28 : 18, gap: wide ? 20 : 14 }}>
         <Reveal>
           <T style={{ color: C.muted, fontSize: 14 }}>{tour.location || site?.categories.find((c) => c.id === tour.category)?.name}</T>
-          <T w="bold" accessibilityRole="header" style={{ fontSize: wide ? 34 : 26, lineHeight: wide ? 42 : 34 }}>{tour.title}</T>
+          <T w="bold" h={1} style={{ fontSize: wide ? 34 : 26, lineHeight: wide ? 42 : 34 }}>{tour.title}</T>
           {!wide && tour.duration ? <T w="medium" style={{ color: C.blue, fontSize: 14, marginTop: 2 }}>{tour.duration}</T> : null}
         </Reveal>
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: 24, alignItems: 'flex-start' }}>
@@ -129,7 +131,7 @@ export default function TourPage() {
         </View>
         {similar.length ? (
           <Reveal style={{ marginTop: 12 }}>
-            <T w="bold" accessibilityRole="header" style={{ fontSize: 22, marginBottom: 12 }}>You may also like</T>
+            <T w="bold" h={2} style={{ fontSize: 22, marginBottom: 12 }}>You may also like</T>
             <TourCarousel tours={similar} catName={(id) => site?.categories.find((c) => c.id === id)?.name} />
           </Reveal>
         ) : null}

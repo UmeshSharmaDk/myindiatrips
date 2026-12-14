@@ -63,7 +63,7 @@ export default function EditTour() {
   return (
     <View style={{ gap: 16, maxWidth: 900 }}>
       <Pressable onPress={() => router.push('/admin/tours')} accessibilityRole="link"><T style={{ color: C.blue }}>← All packages</T></Pressable>
-      <T w="bold" accessibilityRole="header" style={{ fontSize: 24 }}>{isNew ? 'New package' : t.title}</T>
+      <T w="bold" h={1} style={{ fontSize: 24 }}>{isNew ? 'New package' : t.title}</T>
       <View style={{ backgroundColor: C.white, borderRadius: 14, padding: 18, gap: 14 }}>
         <Field label="Title *" value={t.title} onChangeText={(v) => set('title', v)} />
         <Row>

@@ -4,8 +4,10 @@ import { img, imgSrcSet } from '@/lib/api';
 import { Link, type Href } from 'expo-router';
 import { C, F, MAX } from '@/lib/theme';
 
-export function T({ style, w = 'regular', ...p }: TextProps & { w?: keyof typeof F }) {
-  return <Text {...p} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15, lineHeight: 23 }, style]} />;
+/** `h` marks the text as a heading of that level (h1 only for the page's main heading; web renders <h1>/<h2>/<h3>). */
+export function T({ style, w = 'regular', h, ...p }: TextProps & { w?: keyof typeof F; h?: 1 | 2 | 3 }) {
+  const heading = h ? ({ accessibilityRole: 'header', 'aria-level': h } as TextProps) : null;
+  return <Text {...p} {...heading} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15, lineHeight: 23 }, style]} />;
 }
 
 /** Grey pulsing block that stands in for text or a photo while it loads. */
@@ -57,11 +59,11 @@ export const Container = ({ children, style }: { children: ReactNode; style?: St
   <View style={[{ width: '100%', maxWidth: MAX, alignSelf: 'center', paddingHorizontal: 20 }, style]}>{children}</View>
 );
 
-export function SectionTitle({ first, accent, sub }: { first: string; accent: string; sub?: string }) {
+export function SectionTitle({ first, accent, sub, h1 }: { first: string; accent: string; sub?: string; h1?: boolean }) {
   const narrow = useNarrow();
   return (
     <View style={{ alignItems: 'center', marginBottom: narrow ? 16 : 24 }}>
-      <T w="bold" accessibilityRole="header" style={{ fontSize: narrow ? 25 : 30, lineHeight: narrow ? 32 : 38, textAlign: 'center' }}>
+      <T w="bold" h={h1 ? 1 : 2} style={{ fontSize: narrow ? 25 : 30, lineHeight: narrow ? 32 : 38, textAlign: 'center' }}>
         {first} <Text style={{ color: C.blue }}>{accent}</Text>
       </T>
       {sub ? <T style={{ color: C.muted, marginTop: 4, textAlign: 'center' }}>{sub}</T> : null}

@@ -46,7 +46,7 @@ export default function Tours() {
   return (
     <Page>
       <Container style={{ paddingVertical: 28 }}>
-        <Reveal><SectionTitle first="All Tour" accent="Packages" sub={site ? `${list.length} of ${site.tours.length} tours` : ''} /></Reveal>
+        <Reveal><SectionTitle h1 first="All Tour" accent="Packages" sub={site ? `${list.length} of ${site.tours.length} tours` : ''} /></Reveal>
         <TextInput value={q} onChangeText={(v) => set({ q: v })} placeholder="Search tours: Manali, honeymoon, Kerala…" accessibilityLabel="Search tours"
           placeholderTextColor="#6b7891" style={{ backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 14, fontFamily: F.regular, fontSize: 15, maxWidth: 620, width: '100%', alignSelf: 'center', marginBottom: 16, color: C.ink }} />
         <View style={{ marginBottom: 10 }}>

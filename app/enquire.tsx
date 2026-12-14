@@ -30,7 +30,7 @@ export default function Enquire() {
   return (
     <Page>
       <Container style={{ paddingVertical: 40, maxWidth: 760 }}>
-        <Reveal><SectionTitle first="Plan My" accent="Trip" sub="Tell us what you have in mind. We reply on WhatsApp or call within a few hours." /></Reveal>
+        <Reveal><SectionTitle h1 first="Plan My" accent="Trip" sub="Tell us what you have in mind. We reply on WhatsApp or call within a few hours." /></Reveal>
         {done ? (
           <Reveal kind="zoom" style={{ backgroundColor: C.white, borderRadius: 16, padding: 24, gap: 12, alignItems: 'center' }}>
             <T w="bold" style={{ fontSize: 22 }}>Thank you, {f.name.split(' ')[0]}!</T>
