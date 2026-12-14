@@ -18,7 +18,7 @@ fs.writeFileSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07', 'big.png'),
 // Live data saved before the number change: the old contact number must be swapped on load.
 const oldDb = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'seed.json'), 'utf8'));
 Object.assign(oldDb.settings, { phone: '+91 73575 75724', whatsapp: '917357575724', policies: { terms: 'WhatsApp +91 73575 75724 or 7357575724' } });
-fs.writeFileSync(path.join(process.env.DATA_DIR, 'db.json'), JSON.stringify({ ...oldDb, enquiries: [] }));
+fs.writeFileSync(path.join(process.env.DATA_DIR, 'db.json'), JSON.stringify({ ...oldDb, enquiries: [], fixedSlugs: ['haridwar-rishikesh-pilgrimage-tour-2n-3d'] }));
 const server = require('./index');
 
 server.listen(0, async () => {
@@ -73,6 +73,7 @@ server.listen(0, async () => {
     const smText = await sm.text();
     assert.equal(sm.headers.get('content-type'), 'application/xml');
     assert.ok(smText.includes('/tours/kullu-manali-tour</loc>') && smText.includes('/privacy-policy</loc>'), 'sitemap lists tours and policies');
+    assert.ok(!smText.includes('/track</loc>') && !smText.includes('/enquire</loc>'), 'utility pages stay out of the sitemap');
     assert.match(await (await fetch(base + '/robots.txt')).text(), /Disallow: \/admin[\s\S]*Sitemap: https:\/\/.*\/sitemap\.xml/);
     assert.ok(site.json.settings.policies.refund.includes('Cancellation charges'), 'policy texts come from the seed');
     const old = await fetch(base + '/st_tour/kullu-manali-tour/', { redirect: 'manual' });
@@ -97,6 +98,8 @@ server.listen(0, async () => {
     const fixed = await call('GET', '/api/tours/manali-4n-5d');
     assert.equal(fixed.json.itinerary.length, 5, 'missing itineraries are filled');
     assert.equal(fixed.json.price, 4600, 'existing values are kept');
+    const hr = (await call('GET', '/api/tours/haridwar-rishikesh-pilgrimage-tour-2n-3d')).json;
+    assert.ok(hr.description.split(/\s+/).length > 250 && hr.itinerary.length === 3, 'a fix with a new rev runs again and extends the text');
     assert.equal((await call('GET', '/api/tours/alleppey-honeymoon-tour-3n-4d')).json.price, 0, 'typo price cleared');
 
     assert.equal((await call('POST', '/api/enquiries', { name: 'A', phone: 'x' })).status, 400);

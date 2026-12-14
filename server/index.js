@@ -19,6 +19,8 @@ const RELEASES = process.env.APP_RELEASE_DIR || path.join(__dirname, '..', 'app-
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.avif': 'image/avif', '.gif': 'image/gif', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml', '.map': 'application/json' };
+// Utility pages (a form and a status lookup) with no content of their own: kept out of search results and the sitemap.
+const NOINDEX = ['/enquire', '/track'];
 const STATUSES = ['new', 'contacted', 'confirmed', 'closed'];
 // Policy pages: URL -> [settings.policies key, page title]. The text is edited in the admin.
 const POLICIES = { '/privacy-policy': ['privacy', 'Privacy Policy'], '/terms-and-conditions': ['terms', 'Terms & Conditions'],
@@ -321,7 +323,9 @@ function serveApp(res, pathname, base) {
     const meta = `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta property="og:title" content="${esc(title)}">`
       + `<meta property="og:description" content="${esc(desc)}">${img ? `<meta property="og:image" content="${esc(img)}">` : ''}`
       + preload;
-    send(res, 200, html.replace(/<title>.*?<\/title>/s, meta), { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
+    const noindex = NOINDEX.includes(pathname.replace(/(.)\/$/, '$1'));
+    send(res, 200, html.replace(/<title>.*?<\/title>/s, meta + (noindex ? '<meta name="robots" content="noindex, follow">' : '')),
+      { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', ...(noindex ? { 'X-Robots-Tag': 'noindex, follow' } : {}) });
   });
 }
 
@@ -346,7 +350,7 @@ function llms(base) {
 }
 function sitemap(base) {
   const day = new Date().toISOString().slice(0, 10);
-  const urls = ['/', '/tours', '/enquire', '/contact', '/track', ...Object.keys(POLICIES),
+  const urls = ['/', '/tours', '/contact', ...Object.keys(POLICIES),
     ...store.db.tours.filter((t) => t.published).map((t) => '/tours/' + t.slug)];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + urls.map((u) => `<url><loc>${esc(base + u)}</loc><lastmod>${day}</lastmod></url>`).join('\n') + '\n</urlset>\n';
