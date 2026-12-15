@@ -69,7 +69,8 @@ function readBody(req, limit) {
 // ponytail: in-memory rate limit, resets on restart; fine for one small server.
 const hits = new Map();
 function limited(key, max, windowMs) {
-  if (hits.size > 20000) hits.clear(); // ponytail: crude cap so a flood of addresses can't fill memory
+  // Memory cap for a flood of addresses: drop the per-visitor entries, keep the overall login cap.
+  if (hits.size > 20000) for (const k of hits.keys()) if (k !== 'login:all') hits.delete(k);
   const now = Date.now(); const h = (hits.get(key) || []).filter((t) => now - t < windowMs);
   h.push(now); hits.set(key, h);
   return h.length > max;
@@ -77,6 +78,16 @@ function limited(key, max, windowMs) {
 // The visitor's address. Anyone can send their own X-Forwarded-For, so its first entry let one person dodge every rate limit
 // by inventing a new address per request. Cloudflare (in front of the site) sets CF-Connecting-IP itself, overwriting any sent value.
 const ip = (req) => String(req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '').trim();
+// Every request, per visitor: at most 1000 a minute (a page load with its photos is under 100; mobile networks put many people
+// behind one address). Counts restart each minute. ponytail: one process only; share counts (e.g. Redis) if it ever runs on several servers.
+const FLOOD_MAX = Number(process.env.RATE_LIMIT_PER_MINUTE) || 1000;
+let perMinute = new Map();
+setInterval(() => { perMinute = new Map(); }, 60e3).unref();
+function flooding(req) {
+  const k = ip(req); const n = (perMinute.get(k) || 0) + 1;
+  if (perMinute.size < 100000 || perMinute.has(k)) perMinute.set(k, n);
+  return n > FLOOD_MAX;
+}
 
 // Admin tokens: "<expiry>.<hmac>", keyed on ADMIN_PASSWORD so changing it signs everyone out.
 const sign = (exp) => crypto.createHmac('sha256', 'mit-admin:' + process.env.ADMIN_PASSWORD).update(String(exp)).digest('hex');
@@ -373,6 +384,7 @@ const server = http.createServer(async (req, res) => {
     // The API and app updates answer on every name, so installed apps that still call an old name keep working.
     const want = process.env.SITE_HOST || host.replace(/^www\./, '');
     if ((host !== want && !/^\/(api|updates)\//.test(p)) || httpVisitor) return send(res, 301, '', { Location: `https://${want}${req.url}` });
+    if (flooding(req)) return send(res, 429, 'Too many requests, please wait a minute.', { 'Content-Type': 'text/plain', 'Retry-After': '60' });
     if (p.startsWith('/api/')) return await api(req, res, url);
     const base = `https://${host}`;
     let r;
