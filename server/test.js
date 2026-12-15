@@ -6,6 +6,7 @@ const path = require('node:path');
 
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-'));
 process.env.ADMIN_PASSWORD = 'test-password';
+process.env.RATE_LIMIT_PER_MINUTE = '200';
 // A stand-in for the web build, so page titles and descriptions can be checked without building it.
 process.env.WEB_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-web-'));
 fs.writeFileSync(path.join(process.env.WEB_DIR, 'index.html'), '<html><head><title>x</title></head></html>');
@@ -139,6 +140,9 @@ server.listen(0, async () => {
     const spoofed = await Promise.all(Array.from({ length: 8 }, (_, i) => fetch(base + '/api/enquiries', { method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `10.0.0.${i}` }, body: JSON.stringify({ name: 'Ravi', phone: '+91 98765 00000' }) })));
     assert.ok(spoofed.some((r) => r.status === 429), 'spoofed addresses still hit the enquiry limit');
+    // Site-wide limit per visitor (RATE_LIMIT_PER_MINUTE=200 in this test).
+    const burst = await Promise.all(Array.from({ length: 220 }, () => fetch(base + '/robots.txt').then((r) => r.status)));
+    assert.ok(burst.includes(429) && burst.includes(200), 'site-wide limit kicks in');
     console.log('ok');
   } catch (e) { console.error(e); process.exitCode = 1; }
   server.close();
