@@ -135,6 +135,10 @@ server.listen(0, async () => {
     assert.ok(!raw.includes('"enquiries"'), 'no path traversal');
     const db = JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR, 'db.json'), 'utf8'));
     assert.equal(db.enquiries.length, 1, 'data persisted to disk');
+    // A made-up X-Forwarded-For per request must not reset the rate limit.
+    const spoofed = await Promise.all(Array.from({ length: 8 }, (_, i) => fetch(base + '/api/enquiries', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `10.0.0.${i}` }, body: JSON.stringify({ name: 'Ravi', phone: '+91 98765 00000' }) })));
+    assert.ok(spoofed.some((r) => r.status === 429), 'spoofed addresses still hit the enquiry limit');
     console.log('ok');
   } catch (e) { console.error(e); process.exitCode = 1; }
   server.close();

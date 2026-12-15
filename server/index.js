@@ -69,11 +69,14 @@ function readBody(req, limit) {
 // ponytail: in-memory rate limit, resets on restart; fine for one small server.
 const hits = new Map();
 function limited(key, max, windowMs) {
+  if (hits.size > 20000) hits.clear(); // ponytail: crude cap so a flood of addresses can't fill memory
   const now = Date.now(); const h = (hits.get(key) || []).filter((t) => now - t < windowMs);
   h.push(now); hits.set(key, h);
   return h.length > max;
 }
-const ip = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+// The visitor's address. Anyone can send their own X-Forwarded-For, so its first entry let one person dodge every rate limit
+// by inventing a new address per request. Cloudflare (in front of the site) sets CF-Connecting-IP itself, overwriting any sent value.
+const ip = (req) => String(req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '').trim();
 
 // Admin tokens: "<expiry>.<hmac>", keyed on ADMIN_PASSWORD so changing it signs everyone out.
 const sign = (exp) => crypto.createHmac('sha256', 'mit-admin:' + process.env.ADMIN_PASSWORD).update(String(exp)).digest('hex');
@@ -147,7 +150,8 @@ async function api(req, res, url) {
 
   // ----- admin -----
   if (m === 'POST' && p === '/api/admin/login') {
-    if (limited('login:' + ip(req), 10, 900e3)) return fail(res, 429, 'Too many attempts, try again in 15 minutes.');
+    // Per visitor, plus a cap for everyone together: a request sent straight to the server (not through Cloudflare) can fake any header.
+    if (limited('login:' + ip(req), 10, 900e3) || limited('login:all', 60, 900e3)) return fail(res, 429, 'Too many attempts, try again in 15 minutes.');
     const b = await readBody(req, 2e3); const pass = process.env.ADMIN_PASSWORD;
     if (!pass) return fail(res, 503, 'Admin password is not set on the server yet.');
     const a = crypto.createHash('sha256').update(String(b.password || '')).digest();
