@@ -9,7 +9,7 @@ process.env.ADMIN_PASSWORD = 'test-password';
 process.env.RATE_LIMIT_PER_MINUTE = '200';
 // A stand-in for the web build, so page titles and descriptions can be checked without building it.
 process.env.WEB_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-web-'));
-fs.writeFileSync(path.join(process.env.WEB_DIR, 'index.html'), '<html><head><title>x</title></head></html>');
+fs.writeFileSync(path.join(process.env.WEB_DIR, 'index.html'), '<html><head><title>x</title></head><body><div id="root"></div></body></html>');
 // A stand-in for the old WordPress uploads folder: one resized copy, original removed.
 process.env.WP_UPLOADS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mit-wp-'));
 fs.mkdirSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07'), { recursive: true });
@@ -144,6 +144,37 @@ server.listen(0, async () => {
     assert.ok(!raw.includes('"enquiries"'), 'no path traversal');
     const db = JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR, 'db.json'), 'utf8'));
     assert.equal(db.enquiries.length, 1, 'data persisted to disk');
+    // Agent-readiness: JSON-LD, page text and contact links in the first HTML, Markdown on request, Link header, MCP.
+    const home = await fetch(base + '/'); const homeHtml = await home.text();
+    const ld = JSON.parse(homeHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+    const org = ld['@graph'].find((n) => n['@type'] === 'TravelAgency');
+    assert.ok(org.telephone === '+918054119059' && org.email && org.sameAs.length && org.address, 'organization node is complete');
+    assert.ok(['WebSite', 'WebPage', 'ItemList'].every((t) => ld['@graph'].some((n) => n['@type'] === t)), 'several schema types');
+    assert.equal(homeHtml.match(/<h1>/g)?.length, 1, 'one h1 in the first HTML');
+    assert.ok(/href="tel:\+918054119059"/.test(homeHtml) && /href="mailto:/.test(homeHtml), 'tel: and mailto: links');
+    assert.ok(['/contact', '/terms-and-conditions', '/privacy-policy'].every((u) => homeHtml.includes(`href="${u}"`)), 'about, contact and legal links');
+    assert.ok(homeHtml.replace(/<script.*?<\/script>|<[^>]+>/gs, ' ').split(/\s+/).length > 300, 'home page text is in the HTML');
+    assert.ok(homeHtml.includes('registerTool'), 'WebMCP tools registered');
+    assert.match(home.headers.get('link'), /<[^>]+\/llms\.txt>; rel="describedby"/);
+    const tourLd = (await (await fetch(base + '/tours/manali-4n-5d')).text()).match(/"@type":"TouristTrip".*?"offers":\{[^}]*"price":4600/);
+    assert.ok(tourLd, 'tour pages describe the trip and its price');
+    const md = await fetch(base + '/tours/manali-4n-5d', { headers: { Accept: 'text/markdown' } });
+    assert.equal(md.headers.get('content-type'), 'text/markdown; charset=utf-8');
+    const mdText = await md.text();
+    assert.ok(mdText.startsWith('# ') && mdText.includes('starting at Rs 4,600*') && mdText.includes('subject to availability'), 'Markdown with price wording');
+    assert.match(await (await fetch(base + '/robots.txt')).text(), /Content-Signal: .*ai-train=no/);
+    const card = await (await fetch(base + '/.well-known/mcp/server-card.json')).json();
+    assert.ok(card.name && card.version && card.remotes[0].url.endsWith('/mcp') && card.capabilities.tools, 'server card');
+    const rpc = async (body) => (await fetch(base + '/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify(body) }));
+    const init = await (await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } })).json();
+    assert.equal(init.result.protocolVersion, '2025-06-18');
+    assert.equal((await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
+    assert.equal((await (await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).json()).result.tools.length, 3);
+    const found = (await (await rpc({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_tours', arguments: { query: 'manali', max_nights: 4 } } })).json()).result;
+    assert.ok(found.content[0].text.includes('manali-4n-5d') && !found.isError, 'search_tours');
+    const bad = (await (await rpc({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'submit_enquiry', arguments: { name: 'X', phone: 'no' } } })).json()).result;
+    assert.ok(bad.isError, 'enquiry validation applies to agents too');
+    assert.equal((await fetch(base + '/mcp', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' })).status, 403, 'other sites blocked');
     // A made-up X-Forwarded-For per request must not reset the rate limit.
     const spoofed = await Promise.all(Array.from({ length: 8 }, (_, i) => fetch(base + '/api/enquiries', { method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `10.0.0.${i}` }, body: JSON.stringify({ name: 'Ravi', phone: '+91 98765 00000' }) })));
