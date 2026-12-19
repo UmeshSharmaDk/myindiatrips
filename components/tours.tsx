@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -8,7 +8,7 @@ import { api, rupees, waLink } from '@/lib/api';
 import { useSite } from '@/lib/site';
 import type { Settings, TourCard as Card } from '@/lib/types';
 import { Button, Field, Photo, Skeleton, T, useNarrow } from './ui';
-import { Reveal, Tilt, useScrollY } from './motion';
+import { CSS, Reveal, Tilt, useScrollY } from './motion';
 
 export function TourCard({ t, catName, delay = 0, width }: { t: Card; catName?: string; delay?: number; width?: number }) {
   const router = useRouter();
@@ -141,25 +141,15 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
   // Only the first photo loads with the page; each next one loads while the one before it shows.
   const [shown, setShown] = useState(0);
   useEffect(() => { const t = setTimeout(() => setShown((m) => Math.max(m, 1)), 3000); return () => clearTimeout(t); }, []);
-  const fades = useRef(slides.map((_, k) => new Animated.Value(k === 0 ? 1 : 0))).current;
-  const zoom = useRef(new Animated.Value(0)).current;
   const scrollY = useScrollY();
   const { width } = useWindowDimensions();
   const native = Platform.OS !== 'web';
 
   useEffect(() => {
     const timer = setInterval(() => setI((k) => (k + 1) % slides.length), 5000);
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(zoom, { toValue: 1, duration: 12000, easing: Easing.inOut(Easing.quad), useNativeDriver: native }),
-      Animated.timing(zoom, { toValue: 0, duration: 12000, easing: Easing.inOut(Easing.quad), useNativeDriver: native }),
-    ]));
-    if (!native) loop.start();
-    return () => { clearInterval(timer); loop.stop(); };
+    return () => clearInterval(timer);
   }, [slides.length]);
-  useEffect(() => {
-    setShown((m) => Math.max(m, i + 1));
-    fades.forEach((f, k) => native ? f.setValue(k === i ? 1 : 0) : Animated.timing(f, { toValue: k === i ? 1 : 0, duration: 1100, useNativeDriver: native }).start());
-  }, [i]);
+  useEffect(() => { setShown((m) => Math.max(m, i + 1)); }, [i]);
 
   const parallax = scrollY && !native ? scrollY.interpolate({ inputRange: [0, 600], outputRange: [0, 160], extrapolate: 'clamp' }) : 0;
   const height = width < 700 ? 510 : 600;
@@ -167,9 +157,12 @@ export function HeroSlider({ s, children }: { s: Settings; children: React.React
     <View style={{ height, overflow: 'hidden', backgroundColor: C.navy }}>
       <Animated.View style={{ ...StyleSheet.absoluteFillObject, top: -80, transform: [{ translateY: parallax as never }] }}>
         {slides.map((sl, k) => k > shown ? null : (
-          <Animated.View key={k} style={{ ...StyleSheet.absoluteFillObject, opacity: fades[k], transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1.04, 1.18] }) }] }}>
-            <Photo uri={sl.image} width={width} priority={k === 0} label={sl.caption} style={StyleSheet.absoluteFill} />
-          </Animated.View>
+          // Web: cross-fade is a CSS transition and the slow zoom a CSS animation (no JS work per frame).
+          <View key={k} style={[StyleSheet.absoluteFill, { opacity: k === i ? 1 : 0 }, !native && CSS.fade]}>
+            <View style={[StyleSheet.absoluteFill, !native && CSS.zoom]}>
+              <Photo uri={sl.image} width={width} priority={k === 0} label={sl.caption} style={StyleSheet.absoluteFill} />
+            </View>
+          </View>
         ))}
       </Animated.View>
       <LinearGradient pointerEvents="none" style={StyleSheet.absoluteFill}
