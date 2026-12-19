@@ -18,7 +18,7 @@ fs.writeFileSync(path.join(process.env.WP_UPLOADS_DIR, '2025', '07', 'big.png'),
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
 // Live data saved before the number change: the old contact number must be swapped on load.
 const oldDb = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'seed.json'), 'utf8'));
-Object.assign(oldDb.settings, { phone: '+91 73575 75724', whatsapp: '917357575724', policies: { terms: 'WhatsApp +91 73575 75724 or 7357575724' } });
+Object.assign(oldDb.settings, { social: { instagram: 'https://www.instagram.com/myindiatrips1', facebook: '' }, phone: '+91 73575 75724', whatsapp: '917357575724', policies: { terms: 'WhatsApp +91 73575 75724 or 7357575724' } });
 fs.writeFileSync(path.join(process.env.DATA_DIR, 'db.json'), JSON.stringify({ ...oldDb, enquiries: [], fixedSlugs: ['haridwar-rishikesh-pilgrimage-tour-2n-3d'] }));
 const server = require('./index');
 
@@ -148,6 +148,7 @@ server.listen(0, async () => {
     const home = await fetch(base + '/'); const homeHtml = await home.text();
     const ld = JSON.parse(homeHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
     const org = ld['@graph'].find((n) => n['@type'] === 'TravelAgency');
+    assert.ok(org.sameAs.includes('https://www.facebook.com/myindiatrips1'), 'Facebook Page in sameAs');
     assert.ok(org.telephone === '+918054119059' && org.email && org.sameAs.length && org.address, 'organization node is complete');
     assert.ok(['WebSite', 'WebPage', 'ItemList'].every((t) => ld['@graph'].some((n) => n['@type'] === t)), 'several schema types');
     assert.equal(homeHtml.match(/<h1>/g)?.length, 1, 'one h1 in the first HTML');
