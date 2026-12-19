@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const store = require('./store');
 const updates = require('./updates');
+const agents = require('./agents');
 
 const WEB = process.env.WEB_DIR || path.join(__dirname, '..', 'dist');
 // The old WordPress site on the same Hostinger account. Hostinger sets HOME to the website's own folder, so use the account's home.
@@ -126,6 +127,18 @@ function newEnquiryId() {
   return id;
 }
 
+// Used by the enquiry form and the MCP submit_enquiry tool. Returns { status, id } or { status, error }.
+function createEnquiry(b, req) {
+  if (limited('enq:' + ip(req), 8, 3600e3)) return { status: 429, error: 'Too many enquiries, please WhatsApp us instead.' };
+  if (b.website) return { status: 200, id: 'MIT-THANKYOU' }; // honeypot: bots fill the hidden field
+  const name = str(b.name, 100); const phone = str(b.phone, 30);
+  if (!name || !/^[+\d][\d\s-]{6,}$/.test(phone)) return { status: 400, error: 'Please enter your name and a valid phone number.' };
+  const e = { id: newEnquiryId(), name, phone, email: str(b.email, 120), tour: str(b.tour, 200), travelDate: str(b.travelDate, 40),
+    people: str(b.people, 40), message: str(b.message, 2000), status: 'new', note: '', createdAt: new Date().toISOString() };
+  store.db.enquiries.unshift(e); store.save();
+  return { status: 201, id: e.id };
+}
+
 // ---------- API ----------
 async function api(req, res, url) {
   const p = url.pathname; const m = req.method; const db = store.db;
@@ -140,15 +153,8 @@ async function api(req, res, url) {
     return t ? send(res, 200, t) : fail(res, 404, 'Tour not found');
   }
   if (m === 'POST' && p === '/api/enquiries') {
-    if (limited('enq:' + ip(req), 8, 3600e3)) return fail(res, 429, 'Too many enquiries, please WhatsApp us instead.');
-    const b = await readBody(req, 20e3);
-    if (b.website) return send(res, 200, { id: 'MIT-THANKYOU' }); // honeypot: bots fill the hidden field
-    const name = str(b.name, 100); const phone = str(b.phone, 30);
-    if (!name || !/^[+\d][\d\s-]{6,}$/.test(phone)) return fail(res, 400, 'Please enter your name and a valid phone number.');
-    const e = { id: newEnquiryId(), name, phone, email: str(b.email, 120), tour: str(b.tour, 200), travelDate: str(b.travelDate, 40),
-      people: str(b.people, 40), message: str(b.message, 2000), status: 'new', note: '', createdAt: new Date().toISOString() };
-    db.enquiries.unshift(e); store.save();
-    return send(res, 201, { id: e.id });
+    const r = createEnquiry(await readBody(req, 20e3), req);
+    return r.error ? fail(res, r.status, r.error) : send(res, r.status, { id: r.id });
   }
   if (m === 'GET' && (r = p.match(/^\/api\/enquiries\/(MIT-[A-Z0-9]{6})$/))) {
     if (limited('track:' + ip(req), 30, 600e3)) return fail(res, 429, 'Too many lookups');
@@ -322,7 +328,7 @@ function tourDescription(t) {
 }
 
 // The web build is a single-page app; give search engines and link previews a real title per tour.
-function serveApp(res, pathname, base) {
+function serveApp(req, res, pathname, base) {
   fs.readFile(path.join(WEB, 'index.html'), 'utf8', (err, html) => {
     if (err) return send(res, 503, 'The website is being built. Please try again in a minute.', { 'Content-Type': 'text/plain' });
     const t = pathname.match(/^\/tours\/([a-z0-9-]+)\/?$/) && store.db.tours.find((x) => x.slug === pathname.split('/')[2] && x.published);
@@ -347,8 +353,20 @@ function serveApp(res, pathname, base) {
     const status = known ? 200 : GONE.test(clean) ? 410 : 404;
     const noindex = !known || NOINDEX.includes(clean) || clean.startsWith('/admin');
     const canonical = known && !noindex ? `<link rel="canonical" href="${esc(base + (clean === '/' ? '/' : clean))}">` : '';
-    send(res, status, html.replace(/<title>.*?<\/title>/s, meta + canonical + (noindex ? '<meta name="robots" content="noindex, follow">' : '')),
-      { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', ...(noindex ? { 'X-Robots-Tag': 'noindex, follow' } : {}) });
+    // For agents: the page as Markdown when asked for (Accept: text/markdown), else structured data, the page's text and
+    // contact links in the first HTML (the app replaces it when it starts), and WebMCP tools.
+    const info = { title, desc, tour: t, policy };
+    const content = known && !clean.startsWith('/admin');
+    const link = `<${base}/llms.txt>; rel="describedby"; type="text/markdown"` + (content ? `, <${base}${clean}>; rel="alternate"; type="text/markdown"` : '');
+    const headers = { 'Cache-Control': 'no-cache', Vary: 'Accept', Link: link, ...(noindex ? { 'X-Robots-Tag': 'noindex, follow' } : {}) };
+    if (content && /\btext\/markdown\b/i.test(String(req.headers.accept || ''))) {
+      return send(res, status, agents.markdown(clean, base, info), { ...headers, 'Content-Type': 'text/markdown; charset=utf-8' });
+    }
+    const head = meta + canonical + (noindex ? '<meta name="robots" content="noindex, follow">' : '')
+      + (content ? `<link rel="alternate" type="text/markdown" href="${esc(base + clean)}">${agents.jsonLd({ base, path: clean, ...info })}` : '') + agents.WEBMCP;
+    let out = html.replace(/<title>.*?<\/title>/s, () => head);
+    if (content) out = out.replace('<div id="root"></div>', () => `<div id="root">${agents.prerender(clean, base, info)}</div>`);
+    send(res, status, out, { ...headers, 'Content-Type': MIME['.html'] });
   });
 }
 
@@ -369,7 +387,9 @@ function llms(base) {
     + `- [Home](${base}/): featured tours and destinations\n- [All tours](${base}/tours): every package with filters\n`
     + `- [Enquire](${base}/enquire): ask for a quote\n- [Track an enquiry](${base}/track)\n- [Contact](${base}/contact)\n`
     + Object.entries(POLICIES).map(([u, [, name]]) => `- [${name}](${base}${u})\n`).join('')
-    + `\n## Tours\n\n` + tours.map((t) => `- [${t.title}](${base}/tours/${t.slug}): ${[t.duration, t.location, t.price ? `from Rs ${t.price} per person` : ''].filter(Boolean).join(', ')}\n`).join('');
+    + `\n## Tours\n\n` + tours.map((t) => `- [${t.title}](${base}/tours/${t.slug}): ${[t.duration, t.location, agents.price(t)].filter(Boolean).join(', ')}\n`).join('')
+    + `\n${agents.PRICE_NOTE}\n\n## For agents\n\n- Every page is available as Markdown: send \`Accept: text/markdown\`.\n`
+    + `- MCP server: ${base}/mcp (tools: search_tours, get_tour, submit_enquiry); card: ${base}/.well-known/mcp/server-card.json\n`;
 }
 function sitemap(base) {
   const day = new Date().toISOString().slice(0, 10);
@@ -378,7 +398,21 @@ function sitemap(base) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + urls.map((u) => `<url><loc>${esc(base + u)}</loc><lastmod>${day}</lastmod></url>`).join('\n') + '\n</urlset>\n';
 }
-const robots = (base) => `User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /updates/\nDisallow: /download/\n\nSitemap: ${base}/sitemap.xml\n`;
+// Content-Signal (contentsignals.org): search and answers in AI assistants are fine, training AI models is not.
+const robots = (base) => `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nDisallow: /admin\nDisallow: /api/\nDisallow: /updates/\nDisallow: /download/\n\nSitemap: ${base}/sitemap.xml\n`;
+
+// MCP over Streamable HTTP: POST one JSON-RPC message, get one JSON answer. Stateless, no sessions, no streaming.
+async function mcp(req, res, base) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'Use POST with a JSON-RPC message' }, { Allow: 'POST' });
+  // Browsers on other sites can't drive it (DNS rebinding guard from the MCP spec); agents without an Origin header can.
+  const origin = req.headers.origin;
+  if (origin && origin !== base && !/^http:\/\/(localhost|127\.)/.test(origin)) return fail(res, 403, 'Origin not allowed');
+  let msg;
+  try { msg = await readBody(req, 50e3); } catch (e) { return send(res, e.status || 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }); }
+  const out = Array.isArray(msg) ? { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Batches are not supported' } }
+    : await agents.rpc(msg, base, createEnquiry, req);
+  return out ? send(res, 200, out, { 'Cache-Control': 'no-store' }) : send(res, 202, '');
+}
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -400,6 +434,12 @@ const server = http.createServer(async (req, res) => {
     if (OLD_PAGES[p.replace(/(.)\/$/, '$1')]) return send(res, 301, '', { Location: OLD_PAGES[p.replace(/(.)\/$/, '$1')] });
     if (p === '/sitemap.xml') return send(res, 200, sitemap(base), { 'Content-Type': MIME['.xml'], 'Cache-Control': 'public, max-age=3600' });
     if (p === '/llms.txt') return send(res, 200, llms(base), { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+    if (p === '/.well-known/mcp/server-card.json' || p === '/mcp/server-card' || p === '/.well-known/ai-catalog.json') {
+      const ai = p.endsWith('ai-catalog.json');
+      return send(res, 200, JSON.stringify(ai ? agents.aiCatalog(base) : agents.serverCard(base), null, 2), { 'Content-Type': ai ? 'application/ai-catalog+json' : 'application/json',
+        'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=3600' });
+    }
+    if (p === '/mcp') return await mcp(req, res, base);
     if (p === '/robots.txt') return send(res, 200, robots(base), { 'Content-Type': MIME['.txt'], 'Cache-Control': 'public, max-age=86400' });
     if (p === '/updates/manifest') { const r = await updates.handleManifest(req, url, /^(localhost|127\.)/.test(req.headers.host || '') ? `http://${req.headers.host}` : base); return send(res, r.status, r.body, r.headers); }
     if (p === '/updates/assets') { const r = await updates.handleAsset(url); return send(res, r.status, r.body, r.headers); }
@@ -425,7 +465,7 @@ const server = http.createServer(async (req, res) => {
     }
     // A missing file (a path with an extension, or a /.well-known/ lookup) is a real 404, not the app's HTML.
     if (/^\/\.well-known\/|\.[a-z0-9]+$/i.test(p)) return fail(res, 404, 'Not found');
-    return serveApp(res, p, base);
+    return serveApp(req, res, p, base);
   } catch (e) {
     if (!res.headersSent) fail(res, e.status || 500, e.status ? e.message : 'Server error');
     if (!e.status) console.error(e);
