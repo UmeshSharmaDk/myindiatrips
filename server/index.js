@@ -29,6 +29,8 @@ const POLICIES = { '/privacy-policy': ['privacy', 'Privacy Policy'], '/terms-and
 const OLD_PAGES = { '/terms-of-service': '/terms-and-conditions', '/cancellation': '/cancellation-refund-policy', '/refund-policy': '/cancellation-refund-policy',
   '/return-policy': '/cancellation-refund-policy', '/about': '/contact', '/faq': '/contact', '/hotels': '/tours', '/chaardham-yatra': '/tours?category=pilgrimage',
   '/top-search-layout-tour': '/tours', '/himachal-pradesh-manali': '/tours?category=himachal' };
+// Sections of the old WordPress site (Traveler theme) that have no page on this site: answered with 410 Gone so Google drops them.
+const GONE = /^\/(st_location|st_activity|st_rental|st_hotel|st_cars|author|category|tag|page|feed|comments|activity-search-[a-z]+|tour-search-[a-z]+|hotel-search-[a-z]+|memberpackage|footer-page-new|become-local-expert(-\d+)?|wp-admin|wp-login\.php)(\/|$)/;
 // Security headers on every response (what an .htaccess would add on Apache).
 const SECURITY = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
@@ -338,8 +340,14 @@ function serveApp(res, pathname, base) {
     const meta = `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta property="og:title" content="${esc(title)}">`
       + `<meta property="og:description" content="${esc(desc)}">${img ? `<meta property="og:image" content="${esc(img)}">` : ''}`
       + preload;
-    const noindex = NOINDEX.includes(pathname.replace(/(.)\/$/, '$1'));
-    send(res, 200, html.replace(/<title>.*?<\/title>/s, meta + (noindex ? '<meta name="robots" content="noindex, follow">' : '')),
+    // Only real pages answer 200. Anything else (mostly old WordPress addresses) used to get the home page with a 200,
+    // which Google reports as "Soft 404": now 410 for removed WordPress sections, 404 for the rest; the app shows its not-found screen.
+    const clean = pathname.replace(/(.)\/$/, '$1');
+    const known = t || policy || PAGES[clean] || /^\/admin(\/|$)/.test(clean);
+    const status = known ? 200 : GONE.test(clean) ? 410 : 404;
+    const noindex = !known || NOINDEX.includes(clean) || clean.startsWith('/admin');
+    const canonical = known && !noindex ? `<link rel="canonical" href="${esc(base + (clean === '/' ? '/' : clean))}">` : '';
+    send(res, status, html.replace(/<title>.*?<\/title>/s, meta + canonical + (noindex ? '<meta name="robots" content="noindex, follow">' : '')),
       { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', ...(noindex ? { 'X-Robots-Tag': 'noindex, follow' } : {}) });
   });
 }
