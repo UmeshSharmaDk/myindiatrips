@@ -3,6 +3,9 @@ import { Animated, Image, Linking, Platform, Pressable, ScrollView, StyleSheet, 
 import { img, imgSrcSet } from '@/lib/api';
 import { Link, type Href } from 'expo-router';
 import { C, F, MAX } from '@/lib/theme';
+import { CSS } from '@/components/motion';
+
+const web = Platform.OS === 'web';
 
 /** `h` marks the text as a heading of that level (h1 only for the page's main heading; web renders <h1>/<h2>/<h3>). */
 export function T({ style, w = 'regular', h, ...p }: TextProps & { w?: keyof typeof F; h?: 1 | 2 | 3 }) {
@@ -10,14 +13,17 @@ export function T({ style, w = 'regular', h, ...p }: TextProps & { w?: keyof typ
   return <Text {...p} {...heading} style={[{ fontFamily: F[w], color: C.ink, fontSize: 15, lineHeight: 23 }, style]} />;
 }
 
-/** Grey pulsing block that stands in for text or a photo while it loads. */
+/** Grey pulsing block that stands in for text or a photo while it loads. On the web the pulse is a CSS animation,
+ *  so a page full of loading photos costs the main thread nothing. */
 export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
   const a = useRef(new Animated.Value(0.55)).current;
   useEffect(() => {
-    const go = (v: number) => Animated.timing(a, { toValue: v, duration: 700, useNativeDriver: Platform.OS !== 'web' });
+    if (web) return;
+    const go = (v: number) => Animated.timing(a, { toValue: v, duration: 700, useNativeDriver: true });
     const loop = Animated.loop(Animated.sequence([go(1), go(0.55)]));
     loop.start(); return () => loop.stop();
   }, []);
+  if (web) return <View style={[{ backgroundColor: '#dfe6f0', borderRadius: 8 }, CSS.pulse, style]} />;
   return <Animated.View style={[{ backgroundColor: '#dfe6f0', borderRadius: 8, opacity: a }, style]} />;
 }
 

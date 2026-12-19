@@ -342,7 +342,12 @@ function serveApp(req, res, pathname, base) {
     // Start the photo and font downloads with the page, before the app's script runs: the home page's first hero photo is its
     // largest element (srcset/sizes must match HeroSlider's <img> exactly, or the browser downloads it twice).
     const preload = (pathname === '/' && hero ? `<link rel="preload" as="image" fetchpriority="high" imagesrcset="${esc(srcset(hero))}" imagesizes="100vw">` : '')
-      + FONTS.map((f) => `<link rel="preload" as="font" type="font/ttf" href="${f}" crossorigin>`).join('');
+      + FONTS.map((f) => `<link rel="preload" as="font" type="font/ttf" href="${f}" crossorigin>`).join('')
+      // Every page waits for tours and settings: fetch them alongside the script instead of after it has run.
+      + '<link rel="preload" as="fetch" href="/api/site" crossorigin>'
+      // The prerendered text is for agents and visitors without JavaScript. With JavaScript it stays in the page but out of
+      // sight, so people never see it flash before the app replaces it (that flash cost Speed Index and layout shift).
+      + '<script>document.documentElement.className+=" js"</script><style>.js #prerender{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>';
     const meta = `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta property="og:title" content="${esc(title)}">`
       + `<meta property="og:description" content="${esc(desc)}">${img ? `<meta property="og:image" content="${esc(img)}">` : ''}`
       + preload;
@@ -460,7 +465,7 @@ const server = http.createServer(async (req, res) => {
     const f = p !== '/' && inside(WEB, p);
     // Files under /_expo/ and /assets/ have a content hash in their name, so browsers may keep them for a year.
     if (f && fs.existsSync(f) && fs.statSync(f).isFile()) {
-      return serveFile(res, f, /^\/(_expo|assets)\//.test(p) ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
+      return serveFile(res, f, /^\/(_expo|assets)\//.test(p) ? 'public, max-age=31536000, immutable' : 'public, max-age=604800',
         f.endsWith('.js') && fs.existsSync(f + '.map') ? { SourceMap: p + '.map' } : {});
     }
     // A missing file (a path with an extension, or a /.well-known/ lookup) is a real 404, not the app's HTML.

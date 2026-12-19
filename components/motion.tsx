@@ -104,17 +104,20 @@ export function Tilt({ children, style, onPress, depth = 1, accessibilityLabel }
   );
 }
 
-/** Slow endless drift for decorative elements (the plane, badges). */
-export function Float({ children, range = 12, duration = 2600 }: { children: ReactNode; range?: number; duration?: number }) {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (native) return;
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(v, { toValue: 1, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-      Animated.timing(v, { toValue: 0, duration, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-    ]));
-    loop.start(); return () => loop.stop();
-  }, []);
+/** Endless web animations as CSS keyframes (react-native-web compiles `animationKeyframes` from StyleSheet.create):
+ *  the browser runs them off the main thread, where Animated loops would update styles from JS on every frame. */
+const kf = (k: Record<string, object>) => [k] as never;
+export const CSS = StyleSheet.create({
+  pulse: { animationKeyframes: kf({ '0%': { opacity: 0.55 }, '50%': { opacity: 1 }, '100%': { opacity: 0.55 } }), animationDuration: '1400ms', animationIterationCount: 'infinite' },
+  float: { animationKeyframes: kf({ '0%': { transform: 'translateY(0px) rotate(-4deg)' }, '50%': { transform: 'translateY(-12px) rotate(4deg)' }, '100%': { transform: 'translateY(0px) rotate(-4deg)' } }),
+    animationDuration: '5200ms', animationTimingFunction: 'ease-in-out', animationIterationCount: 'infinite' },
+  zoom: { animationKeyframes: kf({ '0%': { transform: 'scale(1.04)' }, '50%': { transform: 'scale(1.18)' }, '100%': { transform: 'scale(1.04)' } }),
+    animationDuration: '24000ms', animationTimingFunction: 'ease-in-out', animationIterationCount: 'infinite' },
+  fade: { transitionProperty: 'opacity', transitionDuration: '1100ms' },
+} as never) as Record<'pulse' | 'float' | 'zoom' | 'fade', ViewStyle>;
+
+/** Slow endless drift for decorative elements (the plane, badges). Web only; the apps show them still. */
+export function Float({ children }: { children: ReactNode }) {
   if (native) return <>{children}</>;
-  return <Animated.View style={{ transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -range] }) }, { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '4deg'] }) }] }}>{children}</Animated.View>;
+  return <View style={CSS.float}>{children}</View>;
 }
