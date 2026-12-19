@@ -30,6 +30,14 @@ server.listen(0, async () => {
     return { status: r.status, json: await r.json().catch(() => null) };
   };
   try {
+    // Real pages answer 200 with a canonical; old WordPress sections 410 and unknown paths 404, both noindex (no more "Soft 404").
+    for (const [u, code] of [['/', 200], ['/tours/manali-4n-5d', 200], ['/privacy-policy', 200], ['/st_activity/paragliding/', 410],
+      ['/st_location/goa/', 410], ['/author/x/feed/', 410], ['/tours/no-such-tour', 404], ['/nothing-here', 404]]) {
+      const r = await fetch(base + u, { redirect: 'manual' }); const html = await r.text();
+      assert.equal(r.status, code, u);
+      assert.equal(/rel="canonical"/.test(html), code === 200, 'canonical ' + u);
+      assert.equal(/noindex/.test(html), code !== 200, 'noindex ' + u);
+    }
     // Each page gets its own title and meta description, even tours whose stored summaries are the same.
     const heads = await Promise.all(['/', '/tours', '/contact', '/tours/manali-4n-5d', '/tours/manali-5n-6d', '/tours/shimla-manali-5n-6d']
       .map(async (u) => (await (await fetch(base + u)).text()).match(/<title>.*?<meta name="description" content="[^"]*"/s)?.[0]));
